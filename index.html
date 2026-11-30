@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Poker Ebbsfleet — Stats &amp; Leaderboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#080a0f;--surface:#0e1118;--surface2:#141820;--border:rgba(255,255,255,0.06);--border2:rgba(255,255,255,0.1);--text:#e4e4e7;--text2:#a1a1aa;--text3:#71717a;--text4:#52525b;--gold:#f59e0b;--gold-dim:rgba(245,158,11,0.12);--gold-glow:rgba(245,158,11,0.25);--green:#10b981;--green-dim:rgba(16,185,129,0.1);--red:#ef4444;--red-dim:rgba(239,68,68,0.1);--blue:#3b82f6;--blue-dim:rgba(59,130,246,0.1);--purple:#a78bfa;--purple-dim:rgba(167,139,250,0.12)}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Outfit',system-ui,sans-serif;line-height:1.5;min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;top:0;left:0;width:100%;height:100%;background:radial-gradient(ellipse 80% 50% at 50% -20%,rgba(245,158,11,0.06),transparent),radial-gradient(ellipse 60% 40% at 80% 100%,rgba(16,185,129,0.04),transparent);pointer-events:none;z-index:0}
+.container{max-width:960px;margin:0 auto;padding:24px 16px;position:relative;z-index:1}
+.hero{text-align:center;padding:40px 0 20px}
+.hero-suits{font-size:14px;letter-spacing:12px;color:var(--gold);opacity:0.5;margin-bottom:12px}
+.hero h1{font-size:clamp(32px,6vw,52px);font-weight:900;letter-spacing:-2px;background:linear-gradient(135deg,#fff 0%,#f59e0b 50%,#ef4444 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1.1}
+.hero-sub{color:var(--text3);font-size:14px;margin-top:8px;letter-spacing:0.5px}
+.month-bar{display:flex;align-items:center;justify-content:space-between;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px 16px;margin-bottom:16px;flex-wrap:wrap;gap:8px;position:relative;z-index:150}
+.mb-info{display:flex;align-items:center;gap:10px}
+.mb-icon{font-size:18px}
+.mb-label{font-size:15px;font-weight:700}
+.mb-label.all{color:var(--blue)}.mb-label.monthly{color:var(--gold)}.mb-label.quarterly{color:var(--purple)}
+.mb-meta{font-size:11px;color:var(--text4)}
+.mb-btn{display:flex;align-items:center;gap:6px;padding:8px 14px;background:rgba(255,255,255,0.04);border:1px solid var(--border2);border-radius:8px;color:var(--text);font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;position:relative;white-space:nowrap}
+.mb-btn:hover{border-color:var(--gold-glow)}
+.mb-drop{position:absolute;top:100%;right:0;margin-top:6px;background:var(--surface);border:1px solid var(--border2);border-radius:12px;padding:6px;z-index:200;min-width:240px;max-height:320px;overflow-y:auto;box-shadow:0 8px 32px rgba(0,0,0,0.5);display:none;outline:none}
+.mb-drop.show{display:block}
+.mb-di{display:flex;justify-content:space-between;align-items:center;width:100%;padding:10px 14px;background:transparent;border:none;border-radius:8px;color:var(--text);font-family:inherit;font-size:13px;font-weight:500;cursor:pointer;text-align:left}
+.mb-di:hover,.mb-di.kb-focus{background:rgba(255,255,255,0.03)}
+.mb-di.sa{color:var(--blue);font-weight:700;background:var(--blue-dim)}
+.mb-di.sm{color:var(--gold);font-weight:700;background:var(--gold-dim)}
+.mb-dv{height:1px;background:var(--border);margin:4px 8px}
+.mb-di.sq{color:var(--purple);font-weight:700;background:var(--purple-dim)}
+.mb-dh{font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--text4);padding:6px 14px 2px}
+.hero-stats{display:flex;gap:12px;margin-bottom:20px}
+.hero-stat{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 14px;text-align:center}
+.hero-stat .num{font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:700;color:var(--gold)}
+.hero-stat .label{font-size:10px;color:var(--text4);text-transform:uppercase;letter-spacing:1px;margin-top:2px}
+.admin-toggle{position:fixed;bottom:20px;right:20px;z-index:200;background:var(--surface2);border:1px solid var(--border2);color:var(--text3);font-family:inherit;font-size:12px;padding:10px 16px;border-radius:10px;cursor:pointer;transition:all 0.25s;display:flex;align-items:center;gap:6px}
+.admin-toggle:hover{border-color:var(--gold-glow);color:var(--gold)}
+.admin-toggle.logged-in{border-color:var(--green);color:var(--green)}
+.modal-overlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.7);z-index:300;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+.modal-overlay.show{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border2);border-radius:16px;padding:32px;width:90%;max-width:440px;animation:fadeIn 0.25s ease}
+.modal h2{font-size:20px;font-weight:700;margin-bottom:6px}
+.modal p{font-size:13px;color:var(--text3);margin-bottom:16px}
+.modal input{width:100%;padding:12px 16px;background:var(--surface2);border:1px solid var(--border2);border-radius:10px;color:var(--text);font-family:inherit;font-size:14px;outline:none;margin-bottom:10px}
+.modal input:focus{border-color:var(--gold)}
+.modal-actions{display:flex;gap:10px;margin-top:10px}
+.modal-error{color:var(--red);font-size:12px;margin-top:4px;display:none}
+.btn{padding:10px 20px;border:none;border-radius:10px;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:all 0.2s}
+.btn-gold{background:var(--gold);color:#000}.btn-gold:hover{background:#d97706}
+.btn-ghost{background:transparent;border:1px solid var(--border2);color:var(--text3)}.btn-ghost:hover{border-color:var(--text3);color:var(--text)}
+.btn-red{background:var(--red-dim);color:var(--red);border:1px solid rgba(239,68,68,0.2)}.btn-red:hover{background:rgba(239,68,68,0.2)}
+.btn-green{background:var(--green-dim);color:var(--green);border:1px solid rgba(16,185,129,0.2)}.btn-green:hover{background:rgba(16,185,129,0.2)}
+.btn-sm{padding:6px 14px;font-size:12px;border-radius:8px}
+.btn:disabled{opacity:0.5;cursor:not-allowed}
+.nav{display:flex;gap:4px;background:var(--surface);border-radius:14px;padding:5px;margin-bottom:24px;border:1px solid var(--border);position:sticky;top:12px;z-index:100;backdrop-filter:blur(20px)}
+.nav button{flex:1;padding:12px 8px;font-size:13px;font-weight:500;border:none;border-radius:10px;cursor:pointer;transition:all 0.25s;font-family:inherit;color:var(--text3);background:transparent}
+.nav button:hover{color:var(--text2);background:rgba(255,255,255,0.03)}
+.nav button.active{color:var(--gold);background:var(--gold-dim);font-weight:700;box-shadow:0 0 20px rgba(245,158,11,0.08)}
+.nav button.admin-tab.active{color:var(--green);background:var(--green-dim)}
+.section{display:none;animation:fadeIn 0.35s ease}.section.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.section-title{font-size:18px;font-weight:700;color:var(--text2);margin-bottom:6px}
+.section-sub{font-size:12px;color:var(--text4);margin-bottom:16px}
+.lb-row{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:12px;margin-bottom:6px;transition:all 0.2s;border:1px solid transparent}
+.lb-row:hover{background:rgba(255,255,255,0.02);border-color:var(--border)}
+.lb-row.top1{background:linear-gradient(135deg,rgba(245,158,11,0.1),rgba(245,158,11,0.03));border-color:var(--gold-glow)}
+.lb-row.top2{background:rgba(192,192,192,0.05);border-color:rgba(192,192,192,0.12)}
+.lb-row.top3{background:rgba(205,127,50,0.05);border-color:rgba(205,127,50,0.12)}
+.rank{width:36px;text-align:center;font-size:20px;flex-shrink:0}
+.rank-num{font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:600;color:var(--text4)}
+.player-info{flex:1;min-width:0}.player-name{font-weight:600;font-size:15px}.player-meta{font-size:11px;color:var(--text4);margin-top:2px}
+.player-score{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:16px;text-align:right;min-width:70px}
+.score-gold{color:var(--gold)}.score-green{color:var(--green)}
+.bar-track{width:100%;height:6px;background:rgba(255,255,255,0.04);border-radius:3px;overflow:hidden;margin-top:6px}
+.bar-fill{height:100%;border-radius:3px;transition:width 0.8s cubic-bezier(0.22,1,0.36,1)}
+.bar-gold{background:linear-gradient(90deg,#f59e0b,#fbbf24)}.bar-green{background:linear-gradient(90deg,#10b981,#34d399)}.bar-gray{background:var(--text4)}
+.game-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px;margin-bottom:16px}
+.game-header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--border)}
+.game-id{font-size:22px;font-weight:800}.game-id span{color:var(--gold)}.game-date{font-size:13px;color:var(--text3);margin-left:10px}.game-meta{font-size:12px;color:var(--text4);text-align:right}
+.game-row{display:flex;align-items:center;gap:10px;padding:8px 0;font-size:13px}
+.game-rank{width:22px;text-align:center;font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;flex-shrink:0}.game-rank.first{color:var(--gold)}
+.game-name{width:90px;font-weight:600;flex-shrink:0}.game-name.bust{color:var(--red)}.game-bar{flex:1;min-width:0}
+.game-score{width:60px;text-align:right;font-family:'JetBrains Mono',monospace;font-weight:600;flex-shrink:0}.game-score.bust{color:var(--red)}
+.game-hands{width:28px;text-align:right;font-size:11px;color:var(--text4);flex-shrink:0}
+.fun-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px 20px;margin-bottom:10px;transition:all 0.25s;cursor:default}
+.fun-card:hover{border-color:var(--border2);transform:translateX(4px)}
+.fun-top{display:flex;align-items:center;gap:12px;margin-bottom:6px}.fun-icon{font-size:24px;width:36px;text-align:center;flex-shrink:0}
+.fun-label{font-size:11px;font-weight:700;color:var(--text4);text-transform:uppercase;letter-spacing:1px}
+.fun-value{font-size:17px;font-weight:700;color:var(--gold);margin-left:48px;margin-bottom:4px}
+.fun-detail{font-size:12px;color:var(--text3);margin-left:48px;line-height:1.5}
+.player-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px;margin-bottom:12px;transition:all 0.25s}.player-card:hover{border-color:var(--border2)}
+.pc-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.pc-name{font-size:18px;font-weight:700}.pc-badge{font-size:11px;padding:4px 10px;border-radius:6px;font-weight:600}
+.pc-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:12px;margin-bottom:14px}
+.pc-stat{background:var(--surface2);border-radius:10px;padding:12px}.pc-stat .val{font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:700}.pc-stat .lbl{font-size:10px;color:var(--text4);text-transform:uppercase;letter-spacing:1px;margin-top:2px}
+.pc-games{display:flex;gap:6px;flex-wrap:wrap}.pc-game{padding:6px 12px;border-radius:8px;font-size:12px;font-weight:600;font-family:'JetBrains Mono',monospace;background:var(--surface2);border:1px solid var(--border)}.pc-game.bust{color:var(--red);border-color:var(--red-dim)}
+.admin-section{border:1px solid rgba(16,185,129,0.15);border-radius:16px;padding:24px;background:rgba(16,185,129,0.03)}
+.admin-header{display:flex;align-items:center;gap:10px;margin-bottom:4px}.admin-header h2{font-size:20px;font-weight:800;color:var(--green)}.admin-badge{font-size:10px;padding:3px 8px;border-radius:5px;background:var(--green-dim);color:var(--green);font-weight:700;text-transform:uppercase;letter-spacing:1px}
+.form-label{display:block;font-size:12px;font-weight:600;color:var(--text3);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.5px}
+.form-row{display:flex;gap:12px;flex-wrap:wrap}
+.form-input{padding:10px 14px;background:var(--surface2);border:1px solid var(--border2);border-radius:10px;color:var(--text);font-family:inherit;font-size:14px;outline:none;width:100%}.form-input:focus{border-color:var(--gold)}.form-input-sm{width:120px}
+.score-table{width:100%;border-collapse:separate;border-spacing:0}.score-table th{text-align:left;font-size:11px;font-weight:700;color:var(--text4);text-transform:uppercase;letter-spacing:1px;padding:10px 12px;border-bottom:1px solid var(--border2)}.score-table td{padding:6px 8px}.score-table tr:hover td{background:rgba(255,255,255,0.02)}
+.score-table input[type="checkbox"]{width:18px;height:18px;accent-color:var(--gold);cursor:pointer}
+.score-table input[type="number"]{width:100%;padding:8px 12px;background:var(--surface);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'JetBrains Mono',monospace;font-size:13px;outline:none;-moz-appearance:textfield}
+.score-table input[type="number"]::-webkit-outer-spin-button,.score-table input[type="number"]::-webkit-inner-spin-button{-webkit-appearance:none}
+.score-table input[type="number"]:focus{border-color:var(--gold)}.score-table input[type="number"]:disabled{opacity:0.3}.score-table .pname{font-weight:600;font-size:14px}
+.add-player-row{display:flex;gap:10px;align-items:center;margin-top:12px;padding:12px;background:var(--surface2);border-radius:10px;border:1px dashed var(--border2)}
+.add-player-row input[type="text"]{flex:1;padding:8px 12px;background:var(--surface);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:inherit;font-size:13px;outline:none}
+.saved-game{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}.saved-game-info{flex:1}.saved-game-title{font-weight:700;font-size:14px}.saved-game-detail{font-size:12px;color:var(--text4);margin-top:2px}
+.github-config{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px;margin-bottom:20px}.github-config h3{font-size:15px;font-weight:700;margin-bottom:4px;color:var(--blue)}.github-config p{font-size:12px;color:var(--text4);margin-bottom:12px;line-height:1.5}
+.gh-status{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:4px 10px;border-radius:6px;font-weight:600}.gh-status.ok{background:var(--green-dim);color:var(--green)}.gh-status.err{background:var(--red-dim);color:var(--red)}
+.spinner{display:inline-block;width:16px;height:16px;border:2px solid var(--text4);border-top-color:var(--gold);border-radius:50%;animation:spin 0.6s linear infinite;vertical-align:middle;margin-right:6px}
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--green);color:#000;padding:12px 24px;border-radius:10px;font-weight:600;font-size:13px;z-index:400;opacity:0;transition:all 0.3s;pointer-events:none;max-width:90%;text-align:center}.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}.toast.error{background:var(--red);color:#fff}
+.empty-state{text-align:center;padding:40px 20px;color:var(--text4);font-size:14px}
+.tally{margin-top:14px;padding:12px 14px;border-radius:10px;font-size:13px;border:1px solid var(--border2);background:var(--surface2);color:var(--text3)}
+.tally.ok{border-color:rgba(16,185,129,0.3);background:var(--green-dim);color:var(--green)}
+.tally.bad{border-color:rgba(239,68,68,0.35);background:var(--red-dim);color:#fca5a5}
+.tally .tl-main{font-weight:700}.tally .tl-sub{font-size:12px;color:var(--text3);margin-top:3px}
+.tally label{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:12px;color:var(--text2);cursor:pointer}.tally input{accent-color:var(--red);width:16px;height:16px}
+.game-flag{margin:-8px 0 14px;padding:8px 12px;border-radius:8px;background:var(--red-dim);color:#fca5a5;font-size:12px}
+.live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);margin-right:6px;vertical-align:middle;animation:pulse 1.6s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.3}}
+.live-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px 20px;margin-bottom:14px}
+.live-card h3{font-size:15px;font-weight:700;margin-bottom:4px}.live-card p{font-size:12px;color:var(--text4);line-height:1.5}
+.live-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.live-title{font-size:18px;font-weight:800;color:var(--text)}.live-sub{font-size:12px;color:var(--text4);margin-top:2px}
+.live-bank{font-size:13px;color:var(--text2);padding:10px 14px;border-radius:10px;background:var(--blue-dim);border:1px solid rgba(59,130,246,0.2);margin-bottom:14px}
+.live-bank b{color:var(--blue);font-family:'JetBrains Mono',monospace}
+.live-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}
+.lv-tile{position:relative;padding:12px 14px;border-radius:12px;background:var(--surface2);border:1px solid var(--border2);cursor:pointer;user-select:none;-webkit-user-select:none;min-height:72px;transition:transform 0.08s,border-color 0.2s}
+.lv-tile:hover{border-color:var(--gold-glow)}.lv-tile:active{transform:scale(0.97)}
+.lv-tile.has{border-color:rgba(245,158,11,0.3);background:var(--gold-dim)}
+.lv-tile .n{font-weight:600;font-size:14px;padding-right:30px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lv-tile .c{font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:700;color:var(--gold);line-height:1.2;margin-top:4px}.lv-tile:not(.has) .c{color:var(--text4)}
+.lv-tile .minus{position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:8px;border:1px solid var(--border2);background:var(--surface);color:var(--text3);font-size:16px;line-height:1;cursor:pointer;font-family:inherit}
+.lv-tile .minus:hover{color:var(--red);border-color:rgba(239,68,68,0.4)}
+.lv-row{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-radius:10px;background:var(--surface2);margin-bottom:6px;font-size:14px}
+.lv-row .cnt{font-family:'JetBrains Mono',monospace;font-weight:700;color:var(--gold)}
+.lv-log{font-size:12px;color:var(--text3);border-top:1px solid var(--border);padding:7px 2px}.lv-log:first-child{border-top:none}
+.lv-log .t{font-family:'JetBrains Mono',monospace;color:var(--text4);margin-right:8px}.lv-log.corr{color:#fca5a5}
+.lv-sync{font-size:11px;padding:3px 9px;border-radius:6px;font-weight:600;background:var(--surface2);color:var(--text4)}.lv-sync.ok{background:var(--green-dim);color:var(--green)}.lv-sync.err{background:var(--red-dim);color:var(--red)}.lv-sync.pending{background:var(--gold-dim);color:var(--gold)}
+.lv-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.hero-stats.four .hero-stat{min-width:0}
+.live-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+.lv-foot{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center;margin-top:10px}
+.lv-foot input[type=number],.lv-final{width:100%;box-sizing:border-box;min-width:0;padding:7px 9px;border-radius:8px;border:1px solid var(--border2);background:var(--bg);color:var(--text);font-family:'JetBrains Mono',monospace;font-size:13px}
+.lv-foot input[type=number]:focus{outline:none;border-color:var(--gold)}
+.lv-final{border-style:dashed;background:transparent;color:var(--text2);font-weight:600}
+.lv-foot input[type=number]::-webkit-inner-spin-button,.lv-foot input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.lv-foot input[type=number]{-moz-appearance:textfield}
+.lv-foot input[type=number]::placeholder{color:var(--text4);font-family:'Inter',sans-serif}
+.lv-out{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--text2);cursor:pointer;white-space:nowrap;padding:6px 7px;border-radius:8px;border:1px solid var(--border2);background:var(--surface)}
+.lv-out input{width:16px;height:16px;accent-color:var(--green);cursor:pointer;margin:0}
+.lv-tile.out{background:var(--bg);border:1px dashed var(--border2);cursor:default}
+.lv-tile.out:hover{border-color:var(--border2)}.lv-tile.out:active{transform:none}
+.lv-tile.out .n,.lv-tile.out .c{color:var(--text4)}
+.lv-tile.out .lv-out{border-color:rgba(16,185,129,0.35);background:var(--green-dim);color:var(--green)}
+.lv-outnote{font-size:11px;color:var(--text4);margin-top:6px}
+.lv-badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:6px;background:var(--surface);color:var(--text3);margin-right:10px;border:1px solid var(--border2)}
+.lv-row.out{opacity:0.55}
+.live-tally{font-size:13px;color:var(--text2);padding:10px 14px;border-radius:10px;background:var(--surface2);border:1px solid var(--border2);margin-bottom:14px}
+.live-tally b{font-family:'JetBrains Mono',monospace;color:var(--gold)}
+.live-tally.ok{background:var(--green-dim);border-color:rgba(16,185,129,0.3);color:var(--green)}
+.live-tally.bad{background:var(--red-dim);border-color:rgba(239,68,68,0.35);color:#fca5a5}
+@media(max-width:600px){.hero-stats.four{display:grid;grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.hero h1{font-size:28px}.hero-stats{gap:8px}.hero-stat .num{font-size:18px}.nav{flex-wrap:wrap}.nav button{font-size:11px;padding:10px 6px}.lb-row{padding:12px;gap:10px}.player-score{font-size:14px;min-width:55px}.game-name{width:70px}.pc-stats{grid-template-columns:repeat(2,1fr)}.form-row{flex-direction:column}.form-input-sm{width:100%}.admin-toggle{bottom:12px;right:12px;font-size:11px;padding:8px 12px}.month-bar{padding:8px 12px}.mb-btn{font-size:12px;padding:6px 10px}}
+
+body:not(.authed) .container{display:none}
+.admin-toggle,#loginModal{display:none!important}
+#authView:empty{display:none}
+.gate{min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:24px 16px}
+.gate .hero{padding:48px 0 28px}
+.auth-card{width:100%;max-width:400px;background:var(--surface);border:1px solid var(--border2);border-radius:18px;padding:26px 24px;box-shadow:0 20px 60px rgba(0,0,0,0.45)}
+.auth-card h2{font-size:20px;font-weight:800;margin-bottom:4px}
+.auth-card .sub{font-size:13px;color:var(--text3);margin-bottom:20px;line-height:1.5}
+.field{margin-bottom:14px}
+.pw-wrap{position:relative}.pw-wrap .form-input{padding-right:64px}
+.pw-toggle{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text3);font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;padding:6px}
+.btn-block{width:100%;padding:12px 20px;font-size:14px}
+.btn:disabled{opacity:.6;cursor:default}
+.auth-foot{font-size:12px;color:var(--text4);text-align:center;margin-top:16px;line-height:1.6}
+.auth-foot a{color:var(--gold)}
+.auth-err{font-size:13px;color:#fca5a5;background:var(--red-dim);border:1px solid rgba(239,68,68,0.3);border-radius:10px;padding:10px 12px;margin-bottom:14px}
+.auth-err:empty{display:none}
+.auth-note{font-size:13px;color:var(--text2);background:var(--surface2);border:1px solid var(--border2);border-radius:10px;padding:10px 12px;margin-bottom:14px}
+.invite-ok{display:flex;gap:12px;align-items:flex-start;background:var(--green-dim);border:1px solid rgba(16,185,129,0.3);border-radius:12px;padding:12px 14px;margin-bottom:18px}
+.invite-ok .ic{font-size:18px;line-height:1.2;color:var(--green)}.invite-ok b{color:var(--green)}.invite-ok .t{font-size:13px;color:var(--text2);line-height:1.5}
+.locked-input{background:transparent;border-style:dashed;color:var(--text2);font-weight:600}
+.hint{font-size:11px;color:var(--text4);margin-top:5px;min-height:15px}.hint.ok{color:var(--green)}.hint.bad{color:#fca5a5}
+.bad-card{text-align:center}.bad-card .big{font-size:40px;margin-bottom:8px}
+.keep{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--text2);margin:4px 0 16px;cursor:pointer}
+.keep input{accent-color:var(--gold);width:16px;height:16px}
+.userbar{display:flex;justify-content:flex-end;align-items:center;gap:10px;font-size:12px;color:var(--text3);flex-wrap:wrap}
+.userbar b{color:var(--text)}
+.role{font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;padding:2px 7px;border-radius:5px;background:var(--green-dim);color:var(--green)}
+.role.member{background:var(--surface2);color:var(--text3)}
+.link-btn{background:none;border:1px solid var(--border2);color:var(--text3);border-radius:8px;padding:5px 10px;font-family:inherit;font-size:12px;cursor:pointer;white-space:nowrap}
+.link-btn:hover{color:var(--text)}
+.ad-wrap{margin-bottom:20px}
+.ad-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:760px){.ad-grid{grid-template-columns:1fr}}
+.ad-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px 20px;min-width:0}
+.ad-card h3{font-size:15px;font-weight:700;margin-bottom:4px}.ad-card .sub{font-size:12px;color:var(--text4);margin-bottom:14px}
+.ad-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+select.form-input{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--text3) 50%),linear-gradient(135deg,var(--text3) 50%,transparent 50%);background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:30px}
+.newlink{margin-top:14px;border:1px solid rgba(245,158,11,0.3);background:var(--gold-dim);border-radius:12px;padding:12px 14px}
+.newlink .lbl{font-size:11px;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.newlink code{display:block;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--text);word-break:break-all;background:var(--bg);border:1px solid var(--border2);border-radius:8px;padding:8px 10px;margin-bottom:10px;user-select:all}
+.newlink .acts{display:flex;gap:8px;flex-wrap:wrap}.btn-wa{background:#25d366;color:#04120a}
+.newlink .note{font-size:11px;color:var(--text3);margin-top:8px}
+.tbl-wrap{overflow-x:auto}
+table.ad{width:100%;border-collapse:collapse;font-size:13px}
+table.ad th{text-align:left;font-size:11px;font-weight:600;color:var(--text4);text-transform:uppercase;letter-spacing:.5px;padding:0 8px 8px;border-bottom:1px solid var(--border);white-space:nowrap}
+table.ad td{padding:10px 8px;border-bottom:1px solid var(--border);color:var(--text2);vertical-align:middle}
+table.ad td:first-child{color:var(--text);font-weight:600}
+.st{font-size:11px;font-weight:600;padding:2px 8px;border-radius:6px;white-space:nowrap}
+.st.unused{background:var(--gold-dim);color:var(--gold)}.st.used{background:var(--green-dim);color:var(--green)}.st.exp{background:var(--surface2);color:var(--text4)}.st.rev{background:var(--red-dim);color:var(--red)}
+.mini{font-size:11px;color:var(--text4)}
+.danger{color:var(--red)!important;border-color:rgba(239,68,68,0.3)!important}
+.acts-cell{display:flex;gap:6px;justify-content:flex-end}
+.seg{display:inline-flex;border:1px solid var(--border2);border-radius:8px;overflow:hidden;margin-right:4px}
+.seg button{background:none;border:none;color:var(--text3);font-family:inherit;font-size:12px;padding:5px 10px;cursor:pointer}
+.seg button.on{background:var(--gold-dim);color:var(--gold);font-weight:600}
+details.arch{margin-top:14px;border-top:1px solid var(--border);padding-top:10px}
+details.arch summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--text2);padding:4px 0}
+details.arch table{margin-top:6px;opacity:.8}
+</style>
+</head>
+<body>
+<div id="authView"></div>
+<div class="container">
+  <div class="userbar" id="userBar"></div>
+  <div class="hero"><div class="hero-suits">♠ ♥ ♦ ♣</div><h1>Poker Ebbsfleet</h1><div class="hero-sub">Stats &amp; Leaderboard</div></div>
+  <div class="month-bar"><div class="mb-info"><span class="mb-icon" id="mbIcon">📅</span><div><div class="mb-label monthly" id="mbLabel">March 2026</div><div class="mb-meta" id="mbMeta"></div></div></div><div style="position:relative"><button class="mb-btn" onclick="toggleDrop()">Change Period <span style="font-size:10px;color:var(--text4)">▼</span></button><div class="mb-drop" id="mbDrop"></div></div></div>
+  <div class="hero-stats" id="heroStats"></div>
+  <div class="nav" id="nav">
+    <button class="active" onclick="showTab(0)">Leaderboard</button>
+    <button onclick="showTab(1)">Efficiency</button>
+    <button onclick="showTab(2)">Games</button>
+    <button onclick="showTab(3)">Players</button>
+    <button onclick="showTab(4)">Awards</button>
+    <button onclick="showTab(LIVE_TAB)" id="liveNavBtn">Live</button>
+  </div>
+  <div class="section active" id="tab0"><div id="lbTitle"></div><div id="leaderboard"></div></div>
+  <div class="section" id="tab1"><div id="effTitle"></div><div id="efficiency"></div></div>
+  <div class="section" id="tab2"><div id="gTitle"></div><div id="games"></div></div>
+  <div class="section" id="tab3"><div id="pTitle"></div><div id="players"></div></div>
+  <div class="section" id="tab4"><div id="aTitle"></div><div id="awards"></div></div>
+  <div class="section" id="tabLive"><div id="liveView"></div></div>
+  <div class="section" id="tab5">
+    <div class="admin-section">
+      <div class="admin-header"><h2>Admin Panel</h2><span class="admin-badge">Restricted</span></div>
+      <p style="font-size:13px;color:var(--text3);margin-bottom:24px">Add game scores and manage who can see the site. Saved changes reach members straight away.</p>
+      <div id="membersPanel"></div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px;margin-bottom:20px">
+        <h3 style="font-size:16px;font-weight:700;margin-bottom:16px" id="formTitle">Add New Game</h3>
+        <div class="form-row" style="margin-bottom:16px"><div style="flex:1"><label class="form-label">Date (DD/MM/YYYY)</label><input type="text" id="adminGameDate" class="form-input" placeholder="e.g. 05/04/2026" oninput="onDateInput()"></div><div style="flex:1"><label class="form-label">Total Hands (auto)</label><input type="number" id="adminGameHands" class="form-input form-input-sm" readonly tabindex="-1" style="color:var(--text3);cursor:default" title="Sum of each player's hands"></div><div style="flex:1"><label class="form-label">Monthly Game #</label><div class="form-input" id="autoGameNum" style="background:var(--surface);color:var(--gold);font-weight:700;cursor:default">—</div></div></div>
+        <p style="font-size:11px;color:var(--text4);margin-top:-12px;margin-bottom:14px">Enter the date first — the game number auto-calculates based on the month.</p>
+        <label class="form-label" style="margin-bottom:10px;display:block">Player Scores — tick who participated</label>
+        <div style="overflow-x:auto"><table class="score-table"><thead><tr><th style="width:40px"></th><th>Player</th><th style="width:130px">Score</th><th style="width:100px">Hands</th></tr></thead><tbody id="scoreTableBody"></tbody></table></div>
+        <div class="add-player-row"><span style="font-size:13px;color:var(--text3)">New player:</span><input type="text" id="newPlayerName" placeholder="Name" onkeydown="if(event.key==='Enter')addNewPlayer()"><button class="btn btn-sm btn-ghost" onclick="addNewPlayer()">+ Add</button></div>
+        <div id="tallyBox" class="tally"></div>
+        <div style="display:flex;gap:10px;margin-top:20px;align-items:center">
+          <button class="btn btn-gold" id="saveBtn" onclick="submitGame()">Save Game</button>
+          <button class="btn btn-ghost" id="cancelEditBtn" onclick="cancelEdit()" style="display:none;color:var(--red)">Cancel Edit</button>
+          <button class="btn btn-ghost" onclick="clearForm()">Clear</button>
+          <span id="saveStatus"></span>
+        </div>
+      </div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px;margin-bottom:20px">
+        <h3 style="font-size:16px;font-weight:700;margin-bottom:4px">All Games</h3>
+        <p style="font-size:12px;color:var(--text4);margin-bottom:16px">Click Edit to modify any game's scores.</p>
+        <div id="allGamesList"></div>
+      </div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px">
+        <h3 style="font-size:16px;font-weight:700;margin-bottom:4px">Manage Added Games</h3>
+        <p style="font-size:12px;color:var(--text4);margin-bottom:16px">Delete a game here if it was added by mistake.</p>
+        <div id="managedGames"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<button class="admin-toggle" id="adminToggle" onclick="handleAdminClick()"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg><span id="adminToggleText">Admin</span></button>
+<div class="modal-overlay" id="loginModal"><div class="modal"><h2>Admin Login</h2><p>Enter the admin password.</p><input type="password" id="adminPassword" placeholder="Password" onkeydown="if(event.key==='Enter')attemptAdminLogin()"><div class="modal-error" id="adminLoginError">Incorrect password.</div><div class="modal-actions"><button class="btn btn-gold" onclick="attemptAdminLogin()">Login</button><button class="btn btn-ghost" onclick="closeAdminModal()">Cancel</button></div></div></div>
+<div class="toast" id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
+<script>
+// Data and logins: Supabase (see the SUPABASE section near the end of this script).
+// ===== FEATURE SWITCHES =====
+// Set either to false (and commit) to switch that feature off. Scores and saved games are unaffected.
+// Full rollback: copy index.html from the "before-live-tracker" branch back onto main.
+const FEATURES={
+  tallyCheck:true,   // block saving a game when total chips != hands x 1,000, and flag games that don't tally
+  liveTracker:true   // Live tab: banker taps a name per buy-in, everyone can follow
+};
+const LIVE_TAB=5,ADMIN_TAB=6;
+const MONTH_NAMES=["January","February","March","April","May","June","July","August","September","October","November","December"];
+
+// ===== ALL 21 BASE GAMES =====
+const BASE_GAMES=[];   // games now load from the database after sign-in
+
+// ===== STATE =====
+let isAdminMode=false,addedGames=[],customPlayers=[],editedBaseGames={},ghFileSha=null,selectedMonth='current',editingGameId=null;
+
+// ===== MONTH HELPERS =====
+function parseDate(d){const p=d.split('/');return{day:+p[0],month:+p[1]-1,year:+p[2]}}
+function gameMonthKey(g){const d=parseDate(g.date);return d.year+'-'+String(d.month+1).padStart(2,'0')}
+function monthLabel(k){const[y,m]=k.split('-');return MONTH_NAMES[+m-1]+' '+y}
+
+function getMonths(){
+  const gs=getAllGames(),mk={};
+  gs.forEach(g=>{const k=gameMonthKey(g);if(!mk[k])mk[k]={key:k,games:0};mk[k].games++});
+  return Object.values(mk).sort((a,b)=>b.key.localeCompare(a.key));
+}
+
+function currentMonthKey(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
+
+// Quarters: calendar quarters, key format 'Q2026-4'
+const Q_RANGES=['Jan–Mar','Apr–Jun','Jul–Sep','Oct–Dec'];
+function isQuarterKey(k){return typeof k==='string'&&k[0]==='Q'}
+function gameQuarterKey(g){const d=parseDate(g.date);return'Q'+d.year+'-'+(Math.floor(d.month/3)+1)}
+function quarterLabel(k){const[y,q]=k.slice(1).split('-');return'Q'+q+' '+y}
+function quarterRange(k){return Q_RANGES[+k.split('-')[1]-1]}
+function currentQuarterKey(){const d=new Date();return'Q'+d.getFullYear()+'-'+(Math.floor(d.getMonth()/3)+1)}
+function getQuarters(){
+  const qk={};
+  getAllGames().forEach(g=>{const k=gameQuarterKey(g);if(!qk[k])qk[k]={key:k,games:0};qk[k].games++});
+  const sortKey=k=>{const[y,q]=k.slice(1).split('-');return(+y)*10+(+q)};
+  return Object.values(qk).sort((a,b)=>sortKey(b.key)-sortKey(a.key));
+}
+
+function getFilteredGames(){
+  const all=getAllGames();
+  if(selectedMonth==='all')return all;
+  if(isQuarterKey(selectedMonth))return all.filter(g=>gameQuarterKey(g)===selectedMonth);
+  let mk=selectedMonth;
+  if(mk==='current')mk=currentMonthKey();
+  return all.filter(g=>gameMonthKey(g)===mk);
+}
+
+function getEffectiveMonthKey(){return selectedMonth==='current'?currentMonthKey():selectedMonth}
+
+// Monthly game numbering
+function gamesInMonth(mk){return getAllGames().filter(g=>gameMonthKey(g)===mk)}
+function monthlyNum(game){
+  const mk=gameMonthKey(game);
+  const mg=gamesInMonth(mk).sort((a,b)=>{const da=parseDate(a.date),db=parseDate(b.date);return(da.year*10000+da.month*100+da.day)-(db.year*10000+db.month*100+db.day)||a.id-b.id});
+  return mg.findIndex(g=>g.id===game.id)+1;
+}
+function nextMonthlyNum(mk){return gamesInMonth(mk).length+1}
+function nextInternalId(){return Math.max(0,...getAllGames().map(g=>g.id))+1}
+function monthKeyFromDateStr(d){try{const p=d.split('/');if(p.length===3)return+p[2]+'-'+String(+p[1]).padStart(2,'0')}catch(e){}return null}
+
+// Auto-update game number when date changes
+function onDateInput(){
+  const d=document.getElementById('adminGameDate').value.trim();
+  const el=document.getElementById('autoGameNum');
+  const mk=monthKeyFromDateStr(d);
+  if(mk){
+    const editing=editingGameId!==null;
+    const n=editing?monthlyNum(getAllGames().find(g=>g.id===editingGameId)):nextMonthlyNum(mk);
+    el.textContent='Game '+n+' of '+monthLabel(mk);
+  } else {el.textContent='—'}
+}
+
+// ===== LOAD =====
+// loadSharedData(): see SUPABASE section
+
+// ===== CORE =====
+function getAllGames(){
+  const base=BASE_GAMES.map(g=>{
+    const edit=editedBaseGames[g.id];
+    return edit?{...g,...edit}:g;
+  });
+  return[...base,...addedGames].sort((a,b)=>a.id-b.id);
+}
+
+function getAgg(games){
+  if(!games)games=getFilteredGames();
+  const m={};const allG=getAllGames();
+  games.forEach(g=>{const mn=monthlyNum(g);g.players.forEach(p=>{
+    if(!m[p.name])m[p.name]={name:p.name,totalScore:0,totalHands:0,games:0,scores:[],bestGame:0,zeroGames:0,gameDetails:[],totalResult:0};
+    const res=p.score-(p.handsPlayed*1000);
+    m[p.name].totalScore+=p.score;m[p.name].totalHands+=p.handsPlayed;m[p.name].totalResult+=res;
+    m[p.name].games+=1;m[p.name].scores.push(p.score);
+    m[p.name].gameDetails.push({gameId:g.id,gameNum:mn,date:g.date,score:p.score,hands:p.handsPlayed,result:res});
+    if(p.score>m[p.name].bestGame)m[p.name].bestGame=p.score;
+    if(p.score===0)m[p.name].zeroGames+=1;
+  })});
+  return Object.values(m).map(p=>({...p,avgPerHand:p.totalHands>0?Math.round(p.totalScore/p.totalHands):0,avgPerGame:p.games>0?Math.round(p.totalScore/p.games):0}));
+}
+
+function medal(i){return i===0?'🥇':i===1?'🥈':i===2?'🥉':null}
+function fmt(n){return n.toLocaleString()}
+function fmtRes(n){return(n>=0?'+':'')+n.toLocaleString()}
+function resClr(n){return n>0?'var(--green)':n<0?'var(--red)':'var(--text4)'}
+function showTab(i){document.querySelectorAll('.section').forEach((s,x)=>s.classList.toggle('active',x===i));document.querySelectorAll('.nav button').forEach((b,x)=>b.classList.toggle('active',x===i));onTabChange(i)}
+
+// ===== MONTH BAR =====
+let kbIdx=-1;
+function toggleDrop(){
+  const d=document.getElementById('mbDrop');
+  const opening=!d.classList.contains('show');
+  d.classList.toggle('show');
+  if(opening){kbIdx=-1;d.setAttribute('tabindex','-1');d.focus()}
+}
+document.addEventListener('click',e=>{if(!e.target.closest('.mb-btn')&&!e.target.closest('.mb-drop')){document.getElementById('mbDrop').classList.remove('show');kbIdx=-1}});
+document.addEventListener('keydown',e=>{
+  const d=document.getElementById('mbDrop');
+  if(!d.classList.contains('show'))return;
+  const items=[...d.querySelectorAll('.mb-di')];
+  if(!items.length)return;
+  if(e.key==='ArrowDown'){e.preventDefault();kbIdx=Math.min(kbIdx+1,items.length-1);highlightKb(items)}
+  else if(e.key==='ArrowUp'){e.preventDefault();kbIdx=Math.max(kbIdx-1,0);highlightKb(items)}
+  else if(e.key==='Enter'&&kbIdx>=0){e.preventDefault();items[kbIdx].click()}
+  else if(e.key==='Escape'){d.classList.remove('show');kbIdx=-1}
+});
+function highlightKb(items){items.forEach((it,i)=>{it.classList.toggle('kb-focus',i===kbIdx)});if(kbIdx>=0)items[kbIdx].scrollIntoView({block:'nearest'})}
+
+function selectMonth(k){selectedMonth=k;document.getElementById('mbDrop').classList.remove('show');kbIdx=-1;refreshAll()}
+
+function renderMonthBar(){
+  const months=getMonths();const isAll=selectedMonth==='all';const isQ=isQuarterKey(selectedMonth);const ek=getEffectiveMonthKey();
+  const label=periodLabel();
+  const fg=getFilteredGames();const ps=new Set();fg.forEach(g=>g.players.forEach(p=>ps.add(p.name)));
+  document.getElementById('mbIcon').textContent=isAll?'🌐':isQ?'🗓️':'📅';
+  const lbl=document.getElementById('mbLabel');lbl.textContent=label;lbl.className='mb-label '+(isAll?'all':isQ?'quarterly':'monthly');
+  document.getElementById('mbMeta').textContent=(isQ?quarterRange(selectedMonth)+' · ':'')+fg.length+' game'+(fg.length!==1?'s':'')+' · '+ps.size+' players';
+
+  let html=`<button class="mb-di ${selectedMonth==='all'?'sa':''}" onclick="selectMonth('all')"><span>🌐 All Time</span><span style="font-size:11px;color:var(--text4)">${getAllGames().length}g</span></button><div class="mb-dv"></div>`;
+  const quarters=getQuarters(),cqk=currentQuarterKey();
+  if(!quarters.some(q=>q.key===cqk))quarters.unshift({key:cqk,games:0});
+  html+=`<div class="mb-dh">Quarters</div>`;
+  quarters.forEach(q=>{
+    html+=`<button class="mb-di ${selectedMonth===q.key?'sq':''}" onclick="selectMonth('${q.key}')"><span>🗓️ ${quarterLabel(q.key)} <span style="font-size:11px;color:var(--text4);font-weight:400">${quarterRange(q.key)}</span></span><span style="font-size:11px;color:var(--text4)">${q.games}g</span></button>`;
+  });
+  html+=`<div class="mb-dv"></div><div class="mb-dh">Months</div>`;
+  const cmk=currentMonthKey();
+  // Add current month if not in list
+  const hasCurrentMonth=months.some(m=>m.key===cmk);
+  if(!hasCurrentMonth){
+    html+=`<button class="mb-di ${selectedMonth==='current'?'sm':''}" onclick="selectMonth('current')"><span>📅 ${monthLabel(cmk)}</span><span style="font-size:11px;color:var(--text4)">0g</span></button>`;
+  }
+  months.forEach(m=>{
+    const isSel=(selectedMonth==='current'&&m.key===cmk)||(selectedMonth===m.key);
+    html+=`<button class="mb-di ${isSel&&selectedMonth!=='all'?'sm':''}" onclick="selectMonth('${m.key===cmk?'current':m.key}')"><span>📅 ${monthLabel(m.key)}</span><span style="font-size:11px;color:var(--text4)">${m.games}g</span></button>`;
+  });
+  document.getElementById('mbDrop').innerHTML=html;
+}
+
+// ===== HERO STATS =====
+function renderHero(){
+  const fg=getFilteredGames();const ps=new Set();let th=0;
+  fg.forEach(x=>{th+=x.hands;x.players.forEach(p=>ps.add(p.name))});
+  document.getElementById('heroStats').innerHTML=`<div class="hero-stat"><div class="num">${fg.length}</div><div class="label">Games</div></div><div class="hero-stat"><div class="num">${ps.size}</div><div class="label">Players</div></div><div class="hero-stat"><div class="num">${th}</div><div class="label">Total Hands</div></div>`;
+}
+
+// ===== SECTION TITLES =====
+function periodLabel(){return selectedMonth==='all'?'All Time':isQuarterKey(selectedMonth)?quarterLabel(selectedMonth):monthLabel(getEffectiveMonthKey())}
+function renderTitles(){
+  const p=periodLabel(),isAll=selectedMonth==='all',isQ=isQuarterKey(selectedMonth);
+  const lbSub=isAll?'Ranked by overall Result +/- (score minus 1,000 buy-in per hand)':isQ?'Quarterly Result +/- across '+quarterRange(selectedMonth)+' · Ranked by profit/loss':'Monthly Result +/- resets each month · Ranked by profit/loss';
+  document.getElementById('lbTitle').innerHTML=`<div class="section-title">${p} Leaderboard</div><div class="section-sub">${lbSub}</div>`;
+  document.getElementById('effTitle').innerHTML=`<div class="section-title">${p} Efficiency</div><div class="section-sub">Average score per hand — min 2 hands to qualify</div>`;
+  document.getElementById('gTitle').innerHTML=`<div class="section-title">${p} Games</div><div class="section-sub">Individual results for each session</div>`;
+  document.getElementById('pTitle').innerHTML=`<div class="section-title">${p} Players</div><div class="section-sub">Stats and game history</div>`;
+  document.getElementById('aTitle').innerHTML=`<div class="section-title">${p} Awards</div><div class="section-sub">Notable achievements</div>`;
+}
+
+// ===== RENDERS =====
+function renderLeaderboard(){
+  const a=getAgg(),s=[...a].sort((x,y)=>y.totalResult-x.totalResult),el=document.getElementById('leaderboard');
+  if(!s.length){el.innerHTML='<div class="empty-state">No games this period yet.</div>';return}
+  const maxR=Math.max(...s.map(p=>Math.abs(p.totalResult)))||1;
+  el.innerHTML=s.map((p,i)=>{const c=i===0?'top1':i===1?'top2':i===2?'top3':'',rk=medal(i)||`<span class="rank-num">${i+1}</span>`,pct=(Math.abs(p.totalResult)/maxR*100).toFixed(1);return`<div class="lb-row ${c}"><div class="rank">${rk}</div><div class="player-info"><div class="player-name">${p.name}</div><div class="player-meta">${p.games} game${p.games>1?'s':''} · ${p.totalHands} hands · Score: ${fmt(p.totalScore)}</div><div class="bar-track"><div class="bar-fill ${p.totalResult>=0?'bar-green':'bar-gray'}" style="width:${pct}%"></div></div></div><div class="player-score" style="color:${resClr(p.totalResult)};min-width:90px;font-size:16px">${fmtRes(p.totalResult)}</div></div>`}).join('')}
+
+function renderEfficiency(){
+  const a=getAgg(),s=[...a].filter(p=>p.totalHands>=2).sort((x,y)=>y.avgPerHand-x.avgPerHand),el=document.getElementById('efficiency'),mx=s[0]?.avgPerHand||1;
+  if(!s.length){el.innerHTML='<div class="empty-state">Not enough data yet.</div>';return}
+  el.innerHTML=s.map((p,i)=>{const rk=medal(i)||`<span class="rank-num">${i+1}</span>`,pct=((p.avgPerHand/mx)*100).toFixed(1),bg=i<3?'border-color:rgba(16,185,129,0.2);background:'+['rgba(16,185,129,0.08)','rgba(16,185,129,0.05)','rgba(16,185,129,0.03)'][i]:'';return`<div class="lb-row" style="${bg}"><div class="rank">${rk}</div><div class="player-info"><div class="player-name">${p.name}</div><div class="player-meta">Total: ${fmt(p.totalScore)} across ${p.totalHands} hands · ${p.games} game${p.games>1?'s':''}</div><div class="bar-track"><div class="bar-fill ${i<3?'bar-green':'bar-gray'}" style="width:${pct}%"></div></div></div><div class="player-score score-green">${fmt(p.avgPerHand)}<span style="font-size:11px;font-weight:400;color:var(--text4)">/hand</span></div></div>`}).join('')}
+
+function renderGames(){
+  const gs=getFilteredGames(),el=document.getElementById('games');
+  if(!gs.length){el.innerHTML='<div class="empty-state">No games this period yet.</div>';return}
+  el.innerHTML=gs.map(g=>{const s=[...g.players].map(p=>({...p,result:p.score-(p.handsPlayed*1000)})).sort((a,b)=>b.result-a.result),mx=Math.max(...s.map(p=>Math.abs(p.result)))||1,pot=g.players.reduce((t,p)=>t+p.score,0),mn=monthlyNum(g);return`<div class="game-card"><div class="game-header"><div><span class="game-id">Game <span>${mn}</span></span><span class="game-date">${g.date}</span></div><div class="game-meta">${g.players.length} players · ${g.hands} hands<br>Pot: ${fmt(pot)}</div></div>${tallyFlag(g)}${s.map((p,i)=>{const pct=(Math.abs(p.result)/mx*100).toFixed(1);return`<div class="game-row"><div class="game-rank ${i===0?'first':''}">${i+1}</div><div class="game-name ${p.score===0?'bust':''}">${p.name}</div><div class="game-bar"><div class="bar-track"><div class="bar-fill ${p.result>=0?'bar-green':'bar-gray'}" style="width:${pct}%"></div></div></div><div class="game-score ${p.score===0?'bust':''}">${p.score===0?'BUST':fmt(p.score)}</div><div class="game-hands">(${p.handsPlayed})</div><div style="width:65px;text-align:right;font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;color:${resClr(p.result)}">${fmtRes(p.result)}</div></div>`}).join('')}</div>`}).join('')}
+
+function renderPlayers(){
+  const a=getAgg(),s=[...a].sort((x,y)=>y.totalResult-x.totalResult),el=document.getElementById('players');
+  if(!s.length){el.innerHTML='<div class="empty-state">No players this period yet.</div>';return}
+  el.innerHTML=s.map((p,r)=>{const bc=r<3?'var(--gold)':'var(--text4)',bb=r<3?'var(--gold-dim)':'var(--surface2)';return`<div class="player-card"><div class="pc-header"><div class="pc-name">${medal(r)?medal(r)+' ':''}${p.name}</div><div class="pc-badge" style="color:${bc};background:${bb}">Rank #${r+1}</div></div><div class="pc-stats"><div class="pc-stat"><div class="val" style="color:${resClr(p.totalResult)}">${fmtRes(p.totalResult)}</div><div class="lbl">Result +/-</div></div><div class="pc-stat"><div class="val" style="color:var(--gold)">${fmt(p.totalScore)}</div><div class="lbl">Total Score</div></div><div class="pc-stat"><div class="val">${p.games}</div><div class="lbl">Games</div></div><div class="pc-stat"><div class="val">${p.totalHands}</div><div class="lbl">Hands</div></div><div class="pc-stat"><div class="val" style="color:var(--green)">${fmt(p.avgPerHand)}</div><div class="lbl">Avg/Hand</div></div><div class="pc-stat"><div class="val" style="color:var(--gold)">${fmt(p.bestGame)}</div><div class="lbl">Best</div></div></div><div style="font-size:12px;color:var(--text4);margin-bottom:8px;font-weight:600;text-transform:uppercase;letter-spacing:1px">History</div><div class="pc-games">${p.gameDetails.map(gd=>`<div class="pc-game ${gd.score===0?'bust':''}">G${gd.gameNum}: ${gd.score===0?'BUST':fmt(gd.score)} <span style="color:var(--text4)">(${gd.hands}h)</span> <span style="color:${resClr(gd.result)};font-size:11px">${fmtRes(gd.result)}</span></div>`).join('')}</div></div>`}).join('')}
+
+function renderAwards(){
+  const a=getAgg(),el=document.getElementById('awards');
+  if(!a.length){el.innerHTML='<div class="empty-state">No awards this period yet.</div>';return}
+  const br=[...a].sort((x,y)=>y.totalResult-x.totalResult),be=[...a].filter(p=>p.totalHands>=2).sort((x,y)=>y.avgPerHand-x.avgPerHand),gs=getFilteredGames();
+  // Best single-game result (not score)
+  let bestSG={name:'',result:-Infinity,score:0,gnum:0};
+  gs.forEach(g=>{const mn=monthlyNum(g);g.players.forEach(p=>{const r=p.score-(p.handsPlayed*1000);if(r>bestSG.result){bestSG={name:p.name,result:r,score:p.score,gnum:mn}}})});
+  // Highest single-game score
+  let hs={name:'',score:0,gnum:0};gs.forEach(g=>{const mn=monthlyNum(g);g.players.forEach(p=>{if(p.score>hs.score)hs={name:p.name,score:p.score,gnum:mn}})});
+  let mh={name:'',h:0},bu=[];a.forEach(p=>{if(p.totalHands>mh.h)mh={name:p.name,h:p.totalHands};if(p.zeroGames>0)bu.push({name:p.name,c:p.zeroGames})});
+  const nG=gs.length,regs=a.filter(p=>p.games===nG&&nG>1).map(p=>p.name),ones=a.filter(p=>p.games===1&&nG>1).map(p=>p.name);
+  const champ=br[0],loser=br[br.length-1];
+  const profitCount=a.filter(p=>p.totalResult>0).length,lossCount=a.filter(p=>p.totalResult<0).length;
+  const st=[
+    {icon:"👑",label:"Champion (Best Result)",value:`${champ?.name} — ${fmtRes(champ?.totalResult)}`,detail:`${champ?.totalHands} buy-ins (${fmt(champ?.totalHands*1000)} invested), ${fmt(champ?.totalScore)} returned across ${champ?.games} games`},
+    {icon:"📉",label:"Biggest Loser",value:`${loser?.name} — ${fmtRes(loser?.totalResult)}`,detail:`${loser?.totalHands} buy-ins (${fmt(loser?.totalHands*1000)} invested), ${fmt(loser?.totalScore)} returned across ${loser?.games} games`},
+    {icon:"🎯",label:"Best Single-Game Result",value:`${bestSG.name} — ${fmtRes(bestSG.result)} (Game ${bestSG.gnum})`,detail:`Scored ${fmt(bestSG.score)} in one game`},
+    {icon:"🏆",label:"Highest Single-Game Score",value:`${hs.name} — ${fmt(hs.score)} (Game ${hs.gnum})`,detail:"Biggest raw haul in a single session"},
+    {icon:"📊",label:"Profit vs Loss",value:`${profitCount} in profit, ${lossCount} in loss`,detail:`Out of ${a.length} players this period`},
+  ];
+  if(be.length)st.push({icon:"⚡",label:"Best Efficiency",value:`${be[0]?.name} — ${fmt(be[0]?.avgPerHand)}/hand`,detail:`${be[0]?.totalHands} hands, result: ${fmtRes(be[0]?.totalResult)}`});
+  st.push({icon:"🃏",label:"Most Hands Played",value:`${mh.name} (${mh.h})`,detail:"Iron man of the table"});
+  if(bu.length)st.push({icon:"💀",label:"Busted Out",value:bu.map(b=>`${b.name}${b.c>1?' (×'+b.c+')':''}`).join(', '),detail:"Zero score games"});
+  if(regs.length)st.push({icon:"📅",label:`All ${nG} Games`,value:regs.join(', '),detail:"Every single session"});
+  if(ones.length)st.push({icon:"👻",label:"One-Timers",value:ones.join(', '),detail:"Appeared once"});
+  el.innerHTML=st.map(s=>`<div class="fun-card"><div class="fun-top"><div class="fun-icon">${s.icon}</div><div class="fun-label">${s.label}</div></div><div class="fun-value">${s.value}</div><div class="fun-detail">${s.detail}</div></div>`).join('');
+}
+
+// ===== ADMIN =====
+function handleAdminClick(){if(isAdminMode){showTab(ADMIN_TAB);return}document.getElementById('loginModal').classList.add('show');document.getElementById('adminPassword').value='';document.getElementById('adminLoginError').style.display='none';setTimeout(()=>document.getElementById('adminPassword').focus(),100)}
+function attemptAdminLogin(){if(document.getElementById('adminPassword').value===ADMIN_PASSWORD){isAdminMode=true;closeAdminModal();enableAdmin();showTab(ADMIN_TAB);showToast('Admin mode')}else{document.getElementById('adminLoginError').style.display='block';document.getElementById('adminPassword').value=''}}
+function closeAdminModal(){document.getElementById('loginModal').classList.remove('show')}
+function adminLogout(){isAdminMode=false;disableAdmin();showTab(0);showToast('Exited admin')}
+function enableAdmin(){const n=document.getElementById('nav');if(!document.getElementById('adminNavBtn')){const b=document.createElement('button');b.id='adminNavBtn';b.className='admin-tab';b.onclick=()=>showTab(ADMIN_TAB);b.textContent='Admin';n.appendChild(b)}document.getElementById('adminToggle').classList.add('logged-in');document.getElementById('adminToggleText').textContent='Admin Panel';renderScoreTable();const mp=document.getElementById('membersPanel');if(mp&&!mp.innerHTML)mp.innerHTML=membersPanelHTML();renderAllGames();renderManagedGames()}
+function disableAdmin(){const b=document.getElementById('adminNavBtn');if(b)b.remove();document.getElementById('adminToggle').classList.remove('logged-in');document.getElementById('adminToggleText').textContent='Admin'}
+
+// ===== SCORE TABLE =====
+function toggleRow(s){const on=document.getElementById('chk_'+s).checked;document.getElementById('score_'+s).disabled=!on;document.getElementById('hands_'+s).disabled=!on;if(on)document.getElementById('score_'+s).focus();updateTally()}
+
+// ===== EDIT GAME ===== (editGame: see SUPABASE section)
+function cancelEdit(){
+  editingGameId=null;
+  document.getElementById('formTitle').textContent='Add New Game';
+  document.getElementById('saveBtn').textContent='Save Game';
+  document.getElementById('cancelEditBtn').style.display='none';
+  clearForm();
+}
+
+async function submitGame(){
+  const date=document.getElementById('adminGameDate').value.trim();
+  if(!date){showToast('Fill in the date',true);return}
+  const mk=monthKeyFromDateStr(date);
+  if(!mk){showToast('Invalid date format (DD/MM/YYYY)',true);return}
+
+  const players=[];
+  formPlayers().forEach(p=>players.push({...p,handsPlayed:p.handsPlayed||1}));
+  if(!players.length){showToast('Select players',true);return}
+  const tl=tallyOf(players),hands=FEATURES.tallyCheck?tl.hands:(parseInt(document.getElementById('adminGameHands').value)||tl.hands);
+  if(!hands){showToast('Fill in total hands',true);return}
+  if(FEATURES.tallyCheck&&tl.diff!==0&&!(document.getElementById('allowMismatch')||{}).checked){
+    showToast("Chips don't match hands × 1,000. Fix the counts, or tick 'Save anyway'.",true);
+    document.getElementById('tallyBox').scrollIntoView({behavior:'smooth',block:'center'});return}
+
+  const isEdit=editingGameId!==null;
+  let gid;
+
+  if(isEdit){
+    gid=editingGameId;
+    const isBase=BASE_GAMES.some(g=>g.id===gid);
+    if(isBase){editedBaseGames[gid]={date,hands,players}}
+    else{const idx=addedGames.findIndex(g=>g.id===gid);if(idx>=0){addedGames[idx]={...addedGames[idx],date,hands,players}}}
+  } else {
+    gid=nextInternalId();
+    addedGames.push({id:gid,date,hands,players});
+  }
+
+  const btn=document.getElementById('saveBtn'),st=document.getElementById('saveStatus');
+  btn.disabled=true;st.innerHTML='<span class="spinner"></span> Saving...';
+  const ok=await saveData();btn.disabled=false;
+
+  if(ok){
+    st.innerHTML='<span class="gh-status ok">Saved!</span>';setTimeout(()=>st.innerHTML='',5000);
+    cancelEdit();refreshAll();
+    if(liveFinishId&&live&&live.id===liveFinishId){live.active=false;live.endedAt=new Date().toISOString();live.savedGameId=gid;liveFinishId=null;liveQueueSave()}
+    const savedGame=getAllGames().find(g=>g.id===gid);
+    const mn=savedGame?monthlyNum(savedGame):0;
+    showToast(isEdit?'Game '+mn+' updated!':'Game '+mn+' saved!');
+  } else {
+    if(!isEdit)addedGames.pop();
+    st.innerHTML='';
+  }
+}
+
+async function deleteAddedGame(idx){
+  const g=addedGames[idx];const mn=monthlyNum(g);
+  if(!confirm('Delete Game '+mn+' ('+g.date+')?'))return;
+  addedGames.splice(idx,1);if(await saveData()){refreshAll();showToast('Deleted')}else showToast('Failed',true);
+}
+
+function renderAllGames(){
+  const gs=getAllGames(),el=document.getElementById('allGamesList');
+  el.innerHTML=gs.map(g=>{
+    const pot=g.players.reduce((t,p)=>t+p.score,0);
+    const mn=monthlyNum(g);const ml=monthLabel(gameMonthKey(g));
+    const isEdited=editedBaseGames[g.id]?'<span style="color:var(--gold);font-size:11px;margin-left:6px">(edited)</span>':'';
+    return`<div class="saved-game"><div class="saved-game-info"><div class="saved-game-title">Game ${mn} — ${g.date} <span style="color:var(--text4);font-weight:400;font-size:12px">${ml}</span>${isEdited}</div><div class="saved-game-detail">${g.players.length} players · ${g.hands} hands · Pot: ${fmt(pot)}${tallyNote(g)}</div></div><button class="btn btn-sm btn-ghost" onclick="editGame(${g.id})" style="color:var(--gold);border-color:var(--gold-dim)">Edit</button></div>`;
+  }).join('');
+}
+
+function renderManagedGames(){
+  const el=document.getElementById('managedGames');
+  if(!addedGames.length){el.innerHTML='<div style="text-align:center;padding:20px;color:var(--text4);font-size:13px">No admin-added games yet.</div>';return}
+  el.innerHTML=addedGames.map((g,i)=>{
+    const mn=monthlyNum(g);const ml=monthLabel(gameMonthKey(g));
+    return`<div class="saved-game"><div class="saved-game-info"><div class="saved-game-title">Game ${mn} — ${g.date} <span style="color:var(--text4);font-weight:400;font-size:12px">${ml}</span></div><div class="saved-game-detail">${g.players.length} players · ${g.hands} hands · Pot: ${fmt(g.players.reduce((t,p)=>t+p.score,0))}${tallyNote(g)}</div></div><div style="display:flex;gap:6px"><button class="btn btn-sm btn-ghost" onclick="editGame(${g.id})" style="color:var(--gold);border-color:var(--gold-dim)">Edit</button><button class="btn btn-sm btn-red" onclick="deleteAddedGame(${i})">Delete</button></div></div>`;
+  }).join('');
+}
+
+function showToast(m,e){const t=document.getElementById('toast');t.textContent=m;t.className='toast show'+(e?' error':'');setTimeout(()=>t.className='toast',3000)}
+function refreshAll(){renderMonthBar();renderHero();renderTitles();renderLeaderboard();renderEfficiency();renderGames();renderPlayers();renderAwards();if(isAdminMode){renderScoreTable();renderAllGames();renderManagedGames();fillInvitePlayers()}}
+
+// ===== CHIP TALLY CHECK =====
+function tallyOf(players){const chips=players.reduce((t,p)=>t+(p.score||0),0),hands=players.reduce((t,p)=>t+(p.handsPlayed||0),0);return{chips,hands,diff:chips-hands*1000}}
+function tallyFlag(g){if(!FEATURES.tallyCheck)return'';const t=tallyOf(g.players);if(!t.diff)return'';return`<div class="game-flag">⚠ Chips don't tally: ${fmt(t.chips)} chips for ${t.hands} hands (${fmt(t.hands*1000)}) · ${t.diff>0?'+':'−'}${fmt(Math.abs(t.diff))}</div>`}
+function tallyNote(g){if(!FEATURES.tallyCheck)return'';const t=tallyOf(g.players);return t.diff?` · <span style="color:var(--red)">⚠ chips off by ${t.diff>0?'+':'−'}${fmt(Math.abs(t.diff))}</span>`:''}
+let tallyLastDiff=null;
+function updateTally(){
+  const box=document.getElementById('tallyBox');if(!box)return;
+  if(!FEATURES.tallyCheck){box.style.display='none';return}
+  const ps=formPlayers(),t=tallyOf(ps);
+  document.getElementById('adminGameHands').value=t.hands||'';
+  if(!ps.length){box.className='tally';box.innerHTML='Tick the players and enter their chips. Total chips must equal hands × 1,000 before the game can be saved.';tallyLastDiff=null;return}
+  if(!t.diff){box.className='tally ok';box.innerHTML=`<div class="tl-main">✓ Tallies: ${t.hands} hands × 1,000 = ${fmt(t.chips)} chips</div>`;tallyLastDiff=0;return}
+  const keep=tallyLastDiff===t.diff&&(document.getElementById('allowMismatch')||{}).checked;tallyLastDiff=t.diff;
+  const abs=Math.abs(t.diff),whole=abs%1000===0,n=abs/1000;
+  const why=t.diff>0?(whole?`About ${n} hand${n>1?'s':''} taken but not recorded, or a chip count is too high.`:'A chip count looks wrong.'):(whole?`Hands recorded but chips missing: ${n} hand${n>1?'s':''} too many logged, or chips not counted.`:'A chip count looks wrong, or chips are missing.');
+  box.className='tally bad';
+  box.innerHTML=`<div class="tl-main">✗ Doesn't tally: ${fmt(t.chips)} chips counted vs ${t.hands} hands (${fmt(t.hands*1000)}) · ${t.diff>0?'+':'−'}${fmt(abs)}</div><div class="tl-sub">${why} Recount before saving.</div><label><input type="checkbox" id="allowMismatch" ${keep?'checked':''}> Save anyway. The game will show a public "chips don't tally" warning.</label>`;
+}
+
+// ===== LIVE BUY-IN TRACKER =====
+const LIVE_BRANCH='live',LIVE_PATH='live.json';
+let live=null,liveSha=null,livePollTimer=null,liveSaveTimer=null,liveSaving=false,liveDirty=false,liveSync={s:'',m:''},liveRawUntil=0,liveViaRaw=false,liveFinishId=null,liveAdminLoaded=false,liveLoadErr='',livePublic=null,liveFetchedAt=0;
+function esc(x){return String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function newId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function todayStr(){const d=new Date();return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear()}
+function hhmm(iso){const d=new Date(iso);return isNaN(d)?'':String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
+function ago(iso){const s=Math.max(0,Math.round((Date.now()-new Date(iso))/1000));return s<60?s+'s ago':s<3600?Math.round(s/60)+' min ago':hhmm(iso)}
+function liveCounts(L){const c={};((L&&L.log)||[]).forEach(e=>{if(e.d)c[e.name]=(c[e.name]||0)+e.d});return c}
+// Check-out state is replayed from the log: last 'out'/'in' entry per player wins
+function liveOut(L){const o={};((L&&L.log)||[]).forEach(e=>{if(e.k==='out')o[e.name]={score:e.score,t:e.t};else if(e.k==='in')delete o[e.name]});return o}
+let liveDraft={};
+function liveTotal(L){return Object.values(liveCounts(L)).reduce((t,n)=>t+Math.max(0,n),0)}
+function liveMerge(target,src){const ids=new Set(target.log.map(e=>e.id));(src.log||[]).forEach(e=>{if(!ids.has(e.id))target.log.push(e)});(src.extra||[]).forEach(n=>{target.extra=target.extra||[];if(!target.extra.includes(n))target.extra.push(n)});target.log.sort((a,b)=>a.t.localeCompare(b.t))}
+function decodeB64(b){return decodeURIComponent(escape(atob(b.replace(/\n/g,''))))}
+
+// Public read: API with browser revalidation (unchanged polls return 304, which don't use rate limit); raw file as fallback
+async function liveFetchPublic(){liveViaRaw=false;return sbLiveGet()}
+
+function liveQueueSave(){liveDirty=true;liveSync={s:'pending',m:'Unsaved'};try{localStorage.setItem('live_backup',JSON.stringify(live))}catch(e){}clearTimeout(liveSaveTimer);liveSaveTimer=setTimeout(liveFlush,1200);renderLive();liveBadge()}
+async function liveFlush(){
+  if(liveSaving){clearTimeout(liveSaveTimer);liveSaveTimer=setTimeout(liveFlush,800);return}
+  if(!liveDirty||!live)return;
+  liveSaving=true;liveDirty=false;liveSync={s:'pending',m:'Saving…'};renderLive();
+  const snap=JSON.parse(JSON.stringify(live));snap.updatedAt=new Date().toISOString();
+  try{
+    const remote=await sbLiveGet();if(remote&&remote.id===snap.id)liveMerge(snap,remote);
+    await sbLivePut(snap);
+    liveMerge(live,snap);live.updatedAt=snap.updatedAt;
+    liveSync=liveDirty?{s:'pending',m:'Saving…'}:{s:'ok',m:'Saved '+hhmm(snap.updatedAt)};
+  }catch(e){liveDirty=true;liveSync={s:'err',m:'Not saved, retrying ('+e.message+')'};clearTimeout(liveSaveTimer);liveSaveTimer=setTimeout(liveFlush,8000)}
+  finally{liveSaving=false;renderLive();if(liveDirty&&liveSync.s!=='err'){clearTimeout(liveSaveTimer);liveSaveTimer=setTimeout(liveFlush,300)}}
+}
+async function liveAdminLoad(force){
+  if(liveAdminLoaded&&!force){renderLive();return}
+  liveLoadErr='';liveSync={s:'',m:'Loading…'};renderLive();
+  try{const g={data:await sbLiveGet()};
+    if(g.data&&g.data.active){if(live&&live.id===g.data.id)liveMerge(live,g.data);else live=g.data;live.log=live.log||[]}
+    else if(!(live&&live.active))live=g.data;
+    liveAdminLoaded=true;liveSync={s:'ok',m:'Up to date'};
+  }catch(e){liveLoadErr=e.message;try{const b=JSON.parse(localStorage.getItem('live_backup')||'null');if(b&&b.active&&!live)live=b}catch(x){}liveSync={s:'err',m:'Could not load'}}
+  renderLive();liveBadge();
+}
+function liveStart(){
+  const date=(document.getElementById('lvDate').value||'').trim();if(!monthKeyFromDateStr(date)){showToast('Date must be DD/MM/YYYY',true);return}
+  const bank=parseInt(document.getElementById('lvBank').value)||null;
+  live={v:1,active:true,id:newId(),date,startedAt:new Date().toISOString(),updatedAt:new Date().toISOString(),bankStart:bank,extra:[],log:[]};
+  liveQueueSave();showToast('Live game started')}
+function liveTallyHTML(L){
+  const counts=liveCounts(L),out=liveOut(L),total=liveTotal(L);if(!total)return'';
+  const issued=total*1000,cashed=Object.values(out).reduce((t,o)=>t+o.score,0),playing=Object.keys(counts).filter(n=>counts[n]>0&&!out[n]);
+  if(!playing.length){const d=cashed-issued;return d===0?`<div class="live-tally ok">✓ Everyone has checked out: ${fmt(cashed)} chips for ${total} hands. It tallies.</div>`:`<div class="live-tally bad">✗ Everyone has checked out: ${fmt(cashed)} chips for ${total} hands (${fmt(issued)}) · ${d>0?'+':'−'}${fmt(Math.abs(d))}. Recount before finishing.</div>`}
+  if(cashed>issued)return`<div class="live-tally bad">✗ ${fmt(cashed)} chips cashed out but only ${fmt(issued)} issued. Someone has hands that weren't recorded.</div>`;
+  return`<div class="live-tally">Still on the table: <b>${fmt(issued-cashed)}</b> chips with the ${playing.length} player${playing.length>1?'s':''} still in (${fmt(issued)} issued − ${fmt(cashed)} cashed out).</div>`}
+function liveCancel(){if(!live||!live.active)return;if(!confirm('End the live game without saving it as a game?'))return;live.active=false;live.endedAt=new Date().toISOString();liveFinishId=null;liveQueueSave()}
+
+function liveSummaryHTML(L,admin){
+  const counts=liveCounts(L),total=liveTotal(L),out=liveOut(L),np=Object.values(counts).filter(n=>n>0).length,nOut=Object.keys(out).filter(n=>counts[n]>0).length;
+  const bank=L.bankStart?`<div class="live-bank">Bank check: started with <b>${fmt(L.bankStart)}</b> chips in the case, so <b>${fmt(L.bankStart-total*1000)}</b> should be left in it now.</div>`:'';
+  let run={};const log=(L.log||[]).map(e=>{if(e.d)run[e.name]=(run[e.name]||0)+e.d;return{...e,now:run[e.name]||0}}).reverse().slice(0,admin?14:25);
+  const logTxt=e=>e.k==='out'?`checked out with ${fmt(e.score)} chips (${e.now} hand${e.now!==1?'s':''})`:e.k==='in'?'rejoined the game':e.d>0?'took hand '+e.now:'correction −1 (now '+e.now+')';
+  const logHTML=log.length?log.map(e=>`<div class="lv-log ${e.d<0?'corr':''}"><span class="t">${hhmm(e.t)}</span>${esc(admin?formLabel(e.name):pubLabel(e.name))} ${logTxt(e)}</div>`).join(''):'<div class="lv-log">No buy-ins yet.</div>';
+  return{bank,logHTML,stats:`<div class="hero-stats four"><div class="hero-stat"><div class="num">${total}</div><div class="label">Hands issued</div></div><div class="hero-stat"><div class="num">${fmt(total*1000)}</div><div class="label">Chips issued</div></div><div class="hero-stat"><div class="num">${np-nOut}</div><div class="label">Playing</div></div><div class="hero-stat"><div class="num">${nOut}</div><div class="label">Checked out</div></div></div>${liveTallyHTML(L)}`,counts,out}
+}
+function renderLive(){
+  const el=document.getElementById('liveView');if(!el)return;
+  const fa=document.activeElement,fid=fa&&fa.id&&fa.id.startsWith('lvScore_')?fa.id:null;
+  if(fid){renderLiveInner(el);const f=document.getElementById(fid);if(f&&!f.disabled){f.focus();try{const L=f.value.length;f.setSelectionRange(L,L)}catch(e){}}return}
+  renderLiveInner(el)}
+function renderLiveInner(el){
+  if(isAdminMode){
+    if(liveLoadErr==='notoken'){el.innerHTML=`<div class="live-card"><h3>Set up GitHub first</h3><p>The tracker saves to GitHub. Add your token in the Admin tab (GitHub Connection), save the config, then come back.</p></div>`;return}
+    const sync=liveSync.m?`<span class="lv-sync ${liveSync.s}">${esc(liveSync.m)}</span>`:'';
+    if(!live||!live.active){
+      el.innerHTML=`<div class="live-card"><div class="live-head"><div><div class="live-title">Start a live game</div><div class="live-sub">Banker taps a name each time chips are handed over. Everyone can follow on the Live tab.</div></div>${sync}</div>
+      <div class="form-row" style="margin-bottom:12px"><div style="flex:1"><label class="form-label">Date (DD/MM/YYYY)</label><input id="lvDate" class="form-input" value="${todayStr()}"></div><div style="flex:1"><label class="form-label">Chips in the case at start (optional)</label><input id="lvBank" type="number" class="form-input" placeholder="e.g. 60000"></div></div>
+      <button class="btn btn-gold" onclick="liveStart()">Start live game</button>${liveLoadErr?`<p style="margin-top:10px;color:var(--red)">Couldn't reach GitHub: ${esc(liveLoadErr)}</p>`:''}</div>`;return}
+    const S=liveSummaryHTML(live,true),ps=livePlayers();
+    el.innerHTML=`<div class="live-head"><div><div class="live-title"><span class="live-dot"></span>Live · ${esc(live.date)}</div><div class="live-sub">Started ${hhmm(live.startedAt)} · tap a name for each hand handed over</div></div><div style="display:flex;gap:6px;align-items:center">${sync}<button class="btn btn-sm btn-ghost" onclick="liveAdminLoad(true)">Refresh</button></div></div>
+    ${S.stats}${S.bank}
+    <div class="live-grid">${ps.map((n,i)=>{const c=S.counts[n]||0,o=S.out[n];
+      const foot=(c>0||o)?`<div class="lv-foot" onclick="event.stopPropagation()">${o?`<div class="lv-final" title="Final chips">${fmt(o.score)}</div>`:`<input id="lvScore_${i}" type="number" inputmode="numeric" min="0" placeholder="Chips" value="${esc(liveDraft[n]??'')}" oninput="liveDraft[livePlayers()[${i}]]=this.value" onkeydown="if(event.key==='Enter')liveToggleOut(${i})">`}<label class="lv-out" title="${o?'Untick if they rejoin':'Tick when they leave'}"><input type="checkbox" ${o?'checked':''} onchange="liveToggleOut(${i})">Out</label></div>`:'';
+      const note=o?`<div class="lv-outnote">✓ Out ${hhmm(o.t)} · <span style="color:${resClr(o.score-c*1000)}">${fmtRes(o.score-c*1000)}</span></div>`:'';
+      return`<div class="lv-tile ${c>0?'has':''} ${o?'out':''}" role="button" onclick="liveTap(${i})"><div class="n">${esc(formLabel(n))}</div><div class="c">${c}</div>${c>0&&!o?`<button class="minus" title="Remove one hand" onclick="liveMinus(event,${i})">−</button>`:''}${foot}${note}</div>`}).join('')}</div>
+    <div class="add-player-row"><span style="font-size:13px;color:var(--text3)">New player:</span><input type="text" id="lvNewName" placeholder="Name" onkeydown="if(event.key==='Enter')liveAddPlayer()"><button class="btn btn-sm btn-ghost" onclick="liveAddPlayer()">+ Add</button></div>
+    <div class="lv-actions"><button class="btn btn-gold" onclick="liveFinish()">Finish: enter chips &amp; save</button><button class="btn btn-ghost" style="color:var(--red)" onclick="liveCancel()">End without saving</button></div>
+    <div class="live-card" style="margin-top:16px"><h3>Log</h3>${S.logHTML}</div>`;
+    return}
+  const L=livePublic;
+  if(!L||!L.active){el.innerHTML=`<div class="section-title">Live</div><div class="empty-state">No game running right now.${L&&L.endedAt?`<br><span style="font-size:12px">Last live game: ${esc(L.date)}, ended ${hhmm(L.endedAt)}</span>`:''}</div>`;return}
+  const S=liveSummaryHTML(L,false),rows=Object.entries(S.counts).filter(([,c])=>c>0).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
+  el.innerHTML=`<div class="live-head"><div><div class="live-title"><span class="live-dot"></span>Live · ${esc(L.date)}</div><div class="live-sub">Started ${hhmm(L.startedAt)} · updated ${ago(L.updatedAt)}${liveViaRaw?' · may lag up to 5 min':''}</div></div><button class="btn btn-sm btn-ghost" onclick="livePoll(true)">Refresh</button></div>
+  ${S.stats}${S.bank}
+  <div class="live-card"><h3>Hands per player</h3><p style="margin-bottom:10px">Check your own count. If it's wrong, tell the banker now. Greyed-out players have checked out.</p>${rows.map(([n,c])=>{const o=S.out[n];return`<div class="lv-row ${o?'out':''}"><span>${esc(pubLabel(n))}</span><span>${o?`<span class="lv-badge">✓ Out · ${fmt(o.score)}</span>`:''}<span class="cnt">${c} hand${c>1?'s':''}</span></span></div>`}).join('')||'<div class="lv-log">No buy-ins yet.</div>'}</div>
+  <div class="live-card"><h3>Log</h3>${S.logHTML}</div>`;
+}
+async function livePoll(now){
+  clearTimeout(livePollTimer);
+  if(!FEATURES.liveTracker||isAdminMode)return;
+  const onTab=document.getElementById('tabLive').classList.contains('active');
+  if(now||(onTab&&document.visibilityState==='visible')){try{livePublic=await liveFetchPublic();liveFetchedAt=Date.now()}catch(e){}renderLive();liveBadge()}
+  if(onTab)livePollTimer=setTimeout(()=>livePoll(false),60000);   // backup only: updates normally arrive instantly
+}
+function liveBadge(){const b=document.getElementById('liveNavBtn');if(!b)return;const L=isAdminMode?live:livePublic;b.innerHTML=(L&&L.active?'<span class="live-dot"></span>':'')+'Live'}
+async function liveCheckBadge(){if(!FEATURES.liveTracker){const b=document.getElementById('liveNavBtn');if(b)b.style.display='none';return}try{livePublic=await liveFetchPublic()}catch(e){}liveBadge()}
+function onTabChange(i){if(i===ADMIN_TAB&&isAdminMode&&typeof loadMembersPanel==='function')loadMembersPanel();if(i===LIVE_TAB){if(isAdminMode)liveAdminLoad(false);else livePoll(true)}else clearTimeout(livePollTimer)}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&document.getElementById('tabLive')?.classList.contains('active')&&!isAdminMode)livePoll(true)});
+if(!FEATURES.tallyCheck){const h=document.getElementById('adminGameHands');h.readOnly=false;h.removeAttribute('tabindex');h.style.color='';h.style.cursor='';document.getElementById('tallyBox').style.display='none'}else updateTally();
+
+
+// ===== SUPABASE: accounts and data =====
+const SB_URL='https://fvewyzwkkugfbhhzrjlo.supabase.co',SB_KEY='sb_publishable_JVgV1XOszcwzeFDvWqGxQw_vtAxj_76';
+const LOGIN_EMAIL=u=>'fre756+'+u+'@outlook.com';   // hidden login address behind each username; nothing is ever sent to it
+const USERNAME_RE=/^[a-z0-9._-]{3,20}$/;
+function sessionOnly(){try{return localStorage.getItem('pe_session_only')==='1'}catch(e){return false}}
+const authStorage={
+  getItem:k=>{try{return(sessionOnly()?sessionStorage:localStorage).getItem(k)}catch(e){return null}},
+  setItem:(k,v)=>{try{(sessionOnly()?sessionStorage:localStorage).setItem(k,v)}catch(e){}},
+  removeItem:k=>{try{localStorage.removeItem(k)}catch(e){}try{sessionStorage.removeItem(k)}catch(e){}}
+};
+const sb=supabase.createClient(SB_URL,SB_KEY,{auth:{storage:authStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+let me=null,dbSnapshot={games:{}};
+
+// ===== PLAYERS: members get id -> nickname only; real names are loaded for admins only =====
+var PLAYERS=new Map(),ACCOUNTS=new Map();   // var: start-up code may ask before this line runs   // ACCOUNTS (admin only): player id -> {user_id, username, role, last_seen, joined}
+var nameMode=(()=>{try{return localStorage.getItem('pe_name_mode')==='real'?'real':'nick'}catch(e){return'nick'}})();
+function pubLabel(id){const p=PLAYERS.get(+id);return p&&p.nick?p.nick:'Player '+id}
+function viewLabel(id){const p=PLAYERS.get(+id);return isAdminMode&&nameMode==='real'&&p&&p.real?p.real:pubLabel(id)}
+function formLabel(id){const p=PLAYERS.get(+id);if(!p||!p.real)return pubLabel(id);return p.nick?`${p.real} (${p.nick})`:p.real}
+function allPids(){return PLAYERS?[...PLAYERS.keys()]:[]}
+function isArchived(id){const p=PLAYERS.get(+id);return!!(p&&p.archived)}
+var formExtra=new Set();   // archived players kept visible while editing a game they played in
+function sortedPids(by){return allPids().sort((a,b)=>by(a).localeCompare(by(b)))}
+async function loadPlayers(){
+  const m=new Map();
+  if(isAdminMode){
+    const [pr,mr]=await Promise.all([sb.from('players').select('id,real_name,nickname,archived').order('id',{ascending:true}),sb.rpc('list_members')]);
+    if(pr.error)throw pr.error;
+    pr.data.forEach(p=>m.set(p.id,{id:p.id,real:p.real_name,nick:p.nickname,archived:!!p.archived}));
+    ACCOUNTS=new Map(((mr.data)||[]).map(a=>[a.player_id,a]));
+  }else{
+    const {data,error}=await sb.rpc('player_directory');if(error)throw error;
+    data.forEach(p=>m.set(p.id,{id:p.id,real:null,nick:p.label==='Player '+p.id?null:p.label}));
+  }
+  PLAYERS=m;
+}
+function applyNames(){addedGames.forEach(g=>g.players.forEach(p=>{p.name=viewLabel(p.pid)}))}
+function getAllPlayerNames(){return sortedPids(viewLabel).map(viewLabel)}
+function setNameMode(m){nameMode=m;try{localStorage.setItem('pe_name_mode',m)}catch(e){}applyNames();renderUserBar();refreshAll();renderLive()}
+function renderUserBar(){
+  if(!me)return;const own=PLAYERS.get(me.player_id),shown=own&&own.nick?own.nick:me.username;
+  const tog=isAdminMode?`<span class="seg" title="Admins only: what names the site shows"><button class="${nameMode==='nick'?'on':''}" onclick="setNameMode('nick')">Nicknames</button><button class="${nameMode==='real'?'on':''}" onclick="setNameMode('real')">Real names</button></span>`:'';
+  document.getElementById('userBar').innerHTML=`${tog}<span>Signed in as <b>${esc(shown)}</b></span> <span class="role ${me.role==='admin'?'':'member'}">${me.role==='admin'?'Admin':'Member'}</span> <button class="link-btn" onclick="signOut()">Sign out</button>`;
+}
+
+const HERO='<div class="hero"><div class="hero-suits">♠ ♥ ♦ ♣</div><h1>Poker Ebbsfleet</h1><div class="hero-sub">Stats &amp; Leaderboard</div></div>';
+function pwField(id,ph,ac){return`<div class="pw-wrap"><input class="form-input" type="password" id="${id}" placeholder="${ph}" autocomplete="${ac}"><button type="button" class="pw-toggle" onclick="const i=document.getElementById('${id}');i.type=i.type==='password'?'text':'password';this.textContent=i.type==='password'?'Show':'Hide'">Show</button></div>`}
+function setAuthView(html){document.getElementById('authView').innerHTML=html?`<div class="gate">${HERO}${html}</div>`:''}
+function ddmmyyyy(iso){const d=new Date(iso);return d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear()}
+function ddmm(iso){const d=new Date(iso);return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')}
+function urlParam(k){return new URLSearchParams(location.search).get(k)}
+function siteBase(){return location.origin+location.pathname}
+const NICK_HELP='2–20 characters: letters, numbers, spaces, dot, dash or underscore.';
+const NICK_MSG={invalid:NICK_HELP,unavailable:"That nickname isn't available. It can't match another nickname, anyone's real name or a login.",same_as_username:"Don't use your login username as your nickname: everyone can see nicknames."};
+function existsMsg(n){const p=allPids().map(id=>PLAYERS.get(id)).find(p=>p.real&&p.real.toLowerCase()===String(n).trim().toLowerCase());return p&&p.archived?`${p.real} is archived. Unarchive them in Players & members.`:'A player with that name already exists'}
+function nickErr(msg){const m=/NICKNAME_(\w+)/.exec(msg||'');return m?(NICK_MSG[m[1].toLowerCase()]||msg):msg}
+
+// ----- sign in -----
+function showSignIn(note){
+  document.body.classList.remove('authed');
+  setAuthView(`<div class="auth-card"><h2>Members sign in</h2><div class="sub">Scores and stats are for group members only.</div>
+  ${note?`<div class="auth-note">${note}</div>`:''}<div class="auth-err" id="siErr"></div>
+  <form onsubmit="event.preventDefault();doSignIn()">
+  <div class="field"><label class="form-label" for="siUser">Username</label><input class="form-input" id="siUser" autocomplete="username" autocapitalize="none" spellcheck="false"></div>
+  <div class="field"><label class="form-label" for="siPass">Password</label>${pwField('siPass','Password','current-password')}</div>
+  <label class="keep"><input type="checkbox" id="siKeep" ${sessionOnly()?'':'checked'}> Keep me signed in on this device</label>
+  <button class="btn btn-gold btn-block" id="siBtn" type="submit">Sign in</button></form>
+  <div class="auth-foot">New to the group? You need an invite link from the admin.<br>Forgotten your password? Ask the admin for a new invite.</div></div>`);
+  setTimeout(()=>{const u=document.getElementById('siUser');if(u)u.focus()},50);
+}
+async function doSignIn(){
+  const err=document.getElementById('siErr'),btn=document.getElementById('siBtn');
+  const u=document.getElementById('siUser').value.trim().toLowerCase(),p=document.getElementById('siPass').value;
+  err.textContent='';
+  if(!u||!p){err.textContent='Enter your username and password.';return}
+  if(!USERNAME_RE.test(u)){err.textContent='Username or password is wrong.';return}
+  try{localStorage.setItem('pe_session_only',document.getElementById('siKeep').checked?'0':'1')}catch(e){}
+  btn.disabled=true;btn.textContent='Signing in…';
+  const {error}=await sb.auth.signInWithPassword({email:LOGIN_EMAIL(u),password:p});
+  btn.disabled=false;btn.textContent='Sign in';
+  if(error){err.textContent=error.status===429?'Too many attempts. Wait a few minutes, then try again.':(error.status===400||/invalid/i.test(error.message))?'Username or password is wrong.':'Could not sign in: '+error.message;return}
+  await enterApp();
+}
+
+// ----- registration from an invite link -----
+let regInvite=null,regCode=null,unameTimer=null,nickTimer=null;
+async function fetchLink(code){const {data,error}=await sb.rpc('check_invite',{p_code:code});if(error)return{error};return{r:Array.isArray(data)?data[0]:data}}
+function linkProblem(r,kind){if(!r.ok||r.kind!==kind){return{used:'It has already been used.',expired:'It has expired.',revoked:'The admin has cancelled it.'}[r.reason]||(kind==='register'?"It isn't a valid invite link.":"It isn't a valid nickname link.")}return null}
+async function showRegister(code){
+  document.body.classList.remove('authed');regCode=code;
+  setAuthView('<div class="auth-card"><div class="sub">Checking your invite…</div></div>');
+  const {r,error}=await fetchLink(code);
+  if(error||!r)return showBadLink('invite','We could not check this invite just now. Try the link again in a minute.');
+  const bad=linkProblem(r,'register');if(bad)return showBadLink('invite',bad);
+  regInvite=r;
+  setAuthView(`<div class="auth-card"><h2>Create your account</h2>
+  <div class="invite-ok"><div class="ic">✓</div><div class="t"><b>Invite accepted.</b> ${esc(r.invited_by)} invited you to join. This link works once and expires on ${ddmmyyyy(r.expires_at)}.</div></div>
+  <div class="auth-err" id="rgErr"></div>
+  <form onsubmit="event.preventDefault();doRegister()">
+  <div class="field"><label class="form-label">Your name</label><input class="form-input locked-input" value="${esc(r.player_name)}" readonly tabindex="-1"><div class="hint">Set by the admin to link your account to your scores. Only you and the admin see it.</div></div>
+  <div class="field"><label class="form-label" for="rgNick">Choose a nickname</label><input class="form-input" id="rgNick" maxlength="20" value="${esc(r.nickname||'')}" oninput="checkNick()"><div class="hint" id="rgNickHint">What everyone sees on the leaderboard. Only the admin can change it later.</div></div>
+  <div class="field"><label class="form-label" for="rgUser">Choose a username</label><input class="form-input" id="rgUser" autocomplete="username" autocapitalize="none" spellcheck="false" oninput="checkUsername();checkNick()"><div class="hint" id="rgUserHint">For signing in. Kept private. 3–20 letters, numbers, dot, dash or underscore.</div></div>
+  <div class="field"><label class="form-label" for="rgPass">Choose a password</label>${pwField('rgPass','At least 8 characters','new-password')}<div class="hint" id="rgPassHint"></div></div>
+  <div class="field"><label class="form-label" for="rgPass2">Confirm password</label>${pwField('rgPass2','Type it again','new-password')}</div>
+  <button class="btn btn-gold btn-block" id="rgBtn" type="submit" style="margin-top:4px">Create account &amp; sign in</button></form>
+  <div class="auth-foot">Already registered? <a href="${siteBase()}">Sign in instead</a></div></div>`);
+  document.getElementById('rgPass').addEventListener('input',e=>{const h=document.getElementById('rgPassHint'),ok=e.target.value.length>=8;h.className='hint '+(e.target.value?ok?'ok':'bad':'');h.textContent=e.target.value?(ok?'✓ At least 8 characters':'Needs at least 8 characters'):''});
+  if(r.nickname)checkNick();
+}
+function checkUsername(){
+  clearTimeout(unameTimer);const h=document.getElementById('rgUserHint'),u=document.getElementById('rgUser').value.trim().toLowerCase();
+  if(!u){h.className='hint';h.textContent='For signing in. Kept private. 3–20 letters, numbers, dot, dash or underscore.';return}
+  if(!USERNAME_RE.test(u)){h.className='hint bad';h.textContent='Use 3–20 letters, numbers, dot, dash or underscore.';return}
+  h.className='hint';h.textContent='Checking…';
+  unameTimer=setTimeout(async()=>{const {data}=await sb.rpc('username_available',{p_code:regCode,p_username:u});
+    const el=document.getElementById('rgUser');if(!el||el.value.trim().toLowerCase()!==u)return;
+    if(data===true){h.className='hint ok';h.textContent='✓ Available'}else if(data===false){h.className='hint bad';h.textContent='That username is taken'}else{h.className='hint';h.textContent=''}},350);
+}
+function nickChecker(inputId,hintId,code,getUser,okText){
+  clearTimeout(nickTimer);const h=document.getElementById(hintId),n=document.getElementById(inputId).value.trim();
+  if(!n){h.className='hint';h.textContent=okText;return}
+  h.className='hint';h.textContent='Checking…';
+  nickTimer=setTimeout(async()=>{if(!document.getElementById(inputId))return;const {data}=await sb.rpc('nickname_available',{p_code:code,p_nickname:n,p_username:getUser()});
+    const el=document.getElementById(inputId);if(!el||el.value.trim()!==n)return;
+    if(data==='ok'){h.className='hint ok';h.textContent='✓ Available'}else if(data){h.className='hint bad';h.textContent=NICK_MSG[data]||data}else{h.className='hint';h.textContent=''}},350);
+}
+function checkNick(){nickChecker('rgNick','rgNickHint',regCode,()=>{const e=document.getElementById('rgUser');return e&&e.value.trim().toLowerCase()||null},'What everyone sees on the leaderboard. Only the admin can change it later.')}
+function showBadLink(kind,why){
+  document.body.classList.remove('authed');
+  setAuthView(`<div class="auth-card bad-card"><div class="big">🔒</div><h2>This ${kind==='invite'?'invite':'nickname'} link can't be used</h2><div class="sub" style="margin-top:6px">${why} Ask the admin to send you a new link.</div><a class="btn btn-ghost btn-block" href="${siteBase()}" style="display:block;text-decoration:none">Go to sign in</a></div>`);
+}
+async function doRegister(){
+  const err=document.getElementById('rgErr'),btn=document.getElementById('rgBtn');err.textContent='';
+  const nick=document.getElementById('rgNick').value.trim(),u=document.getElementById('rgUser').value.trim().toLowerCase(),p=document.getElementById('rgPass').value,p2=document.getElementById('rgPass2').value;
+  if(!nick){err.textContent='Choose a nickname.';return}
+  if(!USERNAME_RE.test(u)){err.textContent='Choose a username of 3–20 letters, numbers, dot, dash or underscore.';return}
+  if(nick.toLowerCase()===u){err.textContent=NICK_MSG.same_as_username;return}
+  if(p.length<8){err.textContent='Your password needs at least 8 characters.';return}
+  if(p!==p2){err.textContent="The two passwords don't match.";return}
+  const nk=await sb.rpc('nickname_available',{p_code:regCode,p_nickname:nick,p_username:u});
+  if(nk.data&&nk.data!=='ok'){err.textContent=NICK_MSG[nk.data]||nk.data;return}
+  btn.disabled=true;btn.textContent='Creating account…';
+  const {data,error}=await sb.auth.signUp({email:LOGIN_EMAIL(u),password:p,options:{data:{username:u,nickname:nick,invite_code:regCode}}});
+  btn.disabled=false;btn.textContent='Create account & sign in';
+  if(error){
+    const {r}=await fetchLink(regCode);
+    if(r&&!r.ok)return showBadLink('invite','It was used or cancelled while you were registering.');
+    const ua=await sb.rpc('username_available',{p_code:regCode,p_username:u});
+    if(ua.data===false||/already registered/i.test(error.message)){err.textContent='That username is taken. Choose another.';return}
+    const nk2=await sb.rpc('nickname_available',{p_code:regCode,p_nickname:nick,p_username:u});
+    if(nk2.data&&nk2.data!=='ok'){err.textContent=NICK_MSG[nk2.data]||nk2.data;return}
+    if(error.status===429){err.textContent='Too many attempts. Wait a few minutes, then try again.';return}
+    err.textContent='Could not create the account: '+error.message;return}
+  history.replaceState(null,'',siteBase());
+  if(!data.session)return showSignIn("Your account was created, but Supabase is still set to confirm email addresses, so it can't sign you in yet. Ask the admin to switch off <b>Confirm email</b> (Authentication → Sign In / Providers → Email), then sign in here.");
+  await enterApp();
+}
+
+// ----- nickname-change link -----
+let renCode=null;
+async function showRename(code){
+  document.body.classList.remove('authed');renCode=code;
+  setAuthView('<div class="auth-card"><div class="sub">Checking your link…</div></div>');
+  const {r,error}=await fetchLink(code);
+  if(error||!r)return showBadLink('nickname','We could not check this link just now. Try it again in a minute.');
+  const bad=linkProblem(r,'rename');if(bad)return showBadLink('nickname',bad);
+  setAuthView(`<div class="auth-card"><h2>Change your nickname</h2><div class="sub">${r.nickname?`You currently appear as <b style="color:var(--text)">${esc(r.nickname)}</b>. `:''}This link works once and expires on ${ddmmyyyy(r.expires_at)}. It changes nothing else.</div>
+  <div class="auth-err" id="rnErr"></div>
+  <form onsubmit="event.preventDefault();doRename()"><div class="field"><label class="form-label" for="rnNick">New nickname</label><input class="form-input" id="rnNick" maxlength="20" oninput="nickChecker('rnNick','rnHint',renCode,()=>null,NICK_HELP)"><div class="hint" id="rnHint">${NICK_HELP}</div></div>
+  <button class="btn btn-gold btn-block" id="rnBtn" type="submit">Save nickname</button></form></div>`);
+}
+async function doRename(){
+  const err=document.getElementById('rnErr'),btn=document.getElementById('rnBtn'),n=document.getElementById('rnNick').value.trim();err.textContent='';
+  if(!n){err.textContent='Enter a nickname.';return}
+  btn.disabled=true;const {data,error}=await sb.rpc('rename_with_code',{p_code:renCode,p_nickname:n});btn.disabled=false;
+  if(error){if(/LINK_INVALID/.test(error.message))return showBadLink('nickname','It was used or cancelled in the meantime.');err.textContent=nickErr(error.message);return}
+  history.replaceState(null,'',siteBase());
+  setAuthView(`<div class="auth-card bad-card"><div class="big">✅</div><h2>Nickname saved</h2><div class="sub" style="margin-top:6px">You now appear as <b style="color:var(--text)">${esc(data)}</b>.</div><a class="btn btn-gold btn-block" href="${siteBase()}" style="display:block;text-decoration:none">Go to the site</a></div>`);
+}
+
+// ----- signed in -----
+async function enterApp(){
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session)return showSignIn();
+  const {data:prof,error}=await sb.from('profiles').select('username,player_id,role').eq('user_id',session.user.id).maybeSingle();
+  if(error||!prof){
+    setAuthView(`<div class="auth-card bad-card"><div class="big">🔒</div><h2>Account not linked</h2><div class="sub" style="margin-top:6px">${error?'Could not load your account: '+esc(error.message):"This login isn't linked to a member of the group. Ask the admin for an invite."}</div><button class="btn btn-ghost btn-block" onclick="signOut()">Sign out</button></div>`);return}
+  me=prof;setAuthView('');document.body.classList.add('authed');
+  sb.rpc('touch').then(()=>{});
+  if(me.role==='admin'){isAdminMode=true;enableAdmin();}
+  await loadSharedData();
+  renderUserBar();
+  liveInit();
+  if(me.role==='admin')loadMembersPanel();
+}
+async function signOut(){try{await sb.auth.signOut()}catch(e){}try{localStorage.removeItem('live_backup')}catch(e){}location.href=siteBase()}
+
+// ----- data -----
+function gameRow(g){return{id:g.id,date:g.date,hands:g.hands,players:g.players.map(p=>({pid:+p.pid,handsPlayed:p.handsPlayed,score:p.score}))}}
+async function loadSharedData(){
+  try{await loadPlayers()}catch(e){showToast('Could not load players: '+(e.message||e),true);return}
+  const gr=await sb.from('games').select('id,date,hands,players').order('id',{ascending:true});
+  if(gr.error){showToast('Could not load games: '+gr.error.message,true);return}
+  addedGames=(gr.data||[]).map(r=>({id:r.id,date:r.date,hands:r.hands,players:r.players.map(p=>({pid:p.pid,name:viewLabel(p.pid),handsPlayed:p.handsPlayed,score:p.score}))}));
+  customPlayers=[];editedBaseGames={};
+  dbSnapshot={games:Object.fromEntries(addedGames.map(g=>[g.id,JSON.stringify(gameRow(g))]))};
+  refreshAll();
+}
+// Saves whatever changed since the last load or save: new or edited games, deleted games.
+async function saveData(){
+  const now=Object.fromEntries(addedGames.map(g=>[g.id,JSON.stringify(gameRow(g))]));
+  const upserts=Object.keys(now).filter(id=>now[id]!==dbSnapshot.games[id]).map(id=>({...JSON.parse(now[id]),updated_at:new Date().toISOString()}));
+  const deletes=Object.keys(dbSnapshot.games).filter(id=>!(id in now)).map(Number);
+  try{
+    if(upserts.length){const {error}=await sb.from('games').upsert(upserts);if(error)throw error}
+    if(deletes.length){const {error}=await sb.from('games').delete().in('id',deletes);if(error)throw error}
+  }catch(e){showToast('Save failed: '+(e.message||e),true);return false}
+  dbSnapshot={games:now};
+  addedGames.forEach(g=>g.players.forEach(p=>{p.name=viewLabel(p.pid)}));
+  return true;
+}
+
+// ----- admin score form (rows keyed by player id) -----
+function renderScoreTable(){const el=document.getElementById('scoreTableBody');if(!el)return;el.innerHTML=sortedPids(formLabel).filter(id=>!isArchived(id)||formExtra.has(id)).map(id=>{const s='p'+id;return`<tr><td><input type="checkbox" id="chk_${s}" onchange="toggleRow('${s}')"></td><td><span class="pname">${esc(formLabel(id))}</span>${isArchived(id)?' <span class="mini">(archived)</span>':''}</td><td><input type="number" id="score_${s}" min="0" value="0" disabled oninput="updateTally()"></td><td><input type="number" id="hands_${s}" min="1" value="1" disabled oninput="updateTally()"></td></tr>`}).join('')}
+function formPlayers(){const ps=[];allPids().forEach(id=>{const s='p'+id,chk=document.getElementById('chk_'+s);if(chk&&chk.checked)ps.push({pid:id,name:viewLabel(id),handsPlayed:parseInt(document.getElementById('hands_'+s).value)||0,score:parseInt(document.getElementById('score_'+s).value)||0})});return ps}
+function setFormRows(rows){rows.forEach(p=>{const s='p'+p.pid,chk=document.getElementById('chk_'+s);if(chk){chk.checked=true;const sc=document.getElementById('score_'+s),h=document.getElementById('hands_'+s);sc.disabled=false;sc.value=p.score;h.disabled=false;h.value=p.handsPlayed}})}
+function clearForm(){
+  if(formExtra.size){formExtra=new Set();renderScoreTable()}
+  document.getElementById('adminGameDate').value='';document.getElementById('adminGameHands').value='';
+  document.getElementById('autoGameNum').textContent='—';
+  allPids().forEach(id=>{const s='p'+id,chk=document.getElementById('chk_'+s);if(chk){chk.checked=false;document.getElementById('score_'+s).value=0;document.getElementById('score_'+s).disabled=true;document.getElementById('hands_'+s).value=1;document.getElementById('hands_'+s).disabled=true}});
+  updateTally();
+}
+function editGame(gameId){
+  const game=getAllGames().find(g=>g.id===gameId);if(!game)return;
+  editingGameId=gameId;const mn=monthlyNum(game);
+  document.getElementById('formTitle').textContent='Edit Game '+mn+' ('+monthLabel(gameMonthKey(game))+')';
+  document.getElementById('saveBtn').textContent='Update Game';
+  document.getElementById('cancelEditBtn').style.display='';
+  document.getElementById('adminGameDate').value=game.date;document.getElementById('adminGameHands').value=game.hands;
+  onDateInput();formExtra=new Set(game.players.map(p=>+p.pid));renderScoreTable();setFormRows(game.players);updateTally();
+  document.getElementById('formTitle').scrollIntoView({behavior:'smooth',block:'start'});
+}
+async function addNewPlayer(){
+  const i=document.getElementById('newPlayerName'),n=i.value.trim();if(!n)return;
+  const keep=formPlayers(),date=document.getElementById('adminGameDate').value;
+  const {data,error}=await sb.rpc('add_player',{p_real_name:n});
+  if(error){showToast(/NAME_EXISTS/.test(error.message)?existsMsg(n):/NAME_IS_A_NICKNAME/.test(error.message)?"That's someone's nickname: use their real name":'Could not add: '+error.message,true);return}
+  await loadPlayers();renderScoreTable();setFormRows(keep);document.getElementById('adminGameDate').value=date;updateTally();
+  i.value='';fillInvitePlayers();renderPlayersTable();showToast(n+' added. Members see "Player '+data+'" until they get a nickname.');
+}
+
+// ----- admin: players, members & invites -----
+function membersPanelHTML(){
+  return`<div class="ad-wrap"><div class="ad-grid">
+  <div class="ad-card"><h3>Create an invite link</h3><div class="sub">For a player without an account. It works once.</div>
+    <div class="ad-row"><div><label class="form-label" for="ivPlayer">For player</label><select class="form-input" id="ivPlayer" onchange="document.getElementById('ivNewWrap').style.display=this.value==='__new'?'block':'none'"></select></div>
+    <div><label class="form-label" for="ivRole">Role</label><select class="form-input" id="ivRole"><option value="member">Member</option><option value="admin">Admin</option></select></div></div>
+    <div id="ivNewWrap" style="display:none;margin-bottom:12px"><label class="form-label" for="ivNew">New player's real name</label><input class="form-input" id="ivNew" placeholder="Only admins see this"></div>
+    <div class="ad-row"><div><label class="form-label" for="ivDays">Expires after</label><select class="form-input" id="ivDays"><option value="1">1 day</option><option value="3">3 days</option><option value="7" selected>7 days</option><option value="14">14 days</option><option value="30">30 days</option></select></div>
+    <div style="display:flex;align-items:flex-end"><button class="btn btn-gold" style="width:100%" id="ivBtn" onclick="createInvite()">Create invite link</button></div></div>
+    <div id="ivResult"></div></div>
+  <div class="ad-card"><h3>Links sent</h3><div class="sub">Invites and nickname links. Revoke any you sent by mistake.</div><div class="tbl-wrap" id="ivList"><div class="mini">Loading…</div></div></div>
+  </div>
+  <div class="ad-card" style="margin-top:16px"><h3>Players &amp; members</h3><div class="sub">Members see nicknames only. Players without one show as "Player N". To reset a forgotten password: remove the login, then send a new invite. Scores are never affected.</div><div id="plResult"></div><div class="tbl-wrap" id="plList"><div class="mini">Loading…</div></div></div></div>`;
+}
+function fillInvitePlayers(){const s=document.getElementById('ivPlayer');if(!s)return;const cur=s.value;s.innerHTML=sortedPids(formLabel).filter(id=>!ACCOUNTS.has(id)&&!isArchived(id)).map(id=>`<option value="${id}">${esc(formLabel(id))}</option>`).join('')+'<option value="__new">+ New player…</option>';if(cur&&[...s.options].some(o=>o.value===cur))s.value=cur;document.getElementById('ivNewWrap').style.display=s.value==='__new'?'block':'none'}
+async function loadMembersPanel(){try{await loadPlayers()}catch(e){}fillInvitePlayers();renderPlayersTable();renderUserBar();await loadInvites()}
+function linkBox(where,title,link,msg,note){document.getElementById(where).innerHTML=`<div class="newlink" style="margin-bottom:12px"><div class="lbl">${title}</div><code id="${where}Link">${esc(link)}</code><div class="acts"><button class="btn btn-sm btn-ghost" style="color:var(--text)" onclick="copyLink('${where}Link')">Copy link</button><a class="btn btn-sm btn-wa" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}">Share on WhatsApp</a></div><div class="note">${note}</div></div>`}
+async function createInvite(){
+  let v=document.getElementById('ivPlayer').value,pid=+v;
+  const role=document.getElementById('ivRole').value,days=+document.getElementById('ivDays').value,btn=document.getElementById('ivBtn');
+  btn.disabled=true;
+  if(v==='__new'){const n=document.getElementById('ivNew').value.trim();if(!n){btn.disabled=false;showToast("Enter the new player's real name",true);return}
+    const r=await sb.rpc('add_player',{p_real_name:n});if(r.error){btn.disabled=false;showToast(/NAME_EXISTS/.test(r.error.message)?existsMsg(n):'Could not add player: '+r.error.message,true);return}
+    pid=r.data;await loadPlayers();renderScoreTable();}
+  const {data,error}=await sb.rpc('create_invite',{p_player_id:pid,p_role:role,p_days:days});btn.disabled=false;
+  if(error){showToast(/ALREADY_REGISTERED/.test(error.message)?'That player already has an account':'Could not create invite: '+error.message,true);return}
+  const r=Array.isArray(data)?data[0]:data,link=siteBase()+'?invite='+encodeURIComponent(r.code),real=(PLAYERS.get(pid)||{}).real||'';
+  linkBox('ivResult',`Invite for ${esc(real)}${role==='admin'?' (admin)':''} · expires ${ddmmyyyy(r.expires_at)}`,link,`Hi ${real}, here's your invite to the Poker Ebbsfleet stats site. You'll choose a nickname when you register. It works once and expires on ${ddmmyyyy(r.expires_at)}: ${link}`,`Anyone holding this link can register as ${esc(real)} until it's used, so send it to them directly.`);
+  fillInvitePlayers();loadInvites();
+}
+async function sendRenameLink(pid){
+  const {data,error}=await sb.rpc('create_rename_link',{p_player_id:pid,p_days:7});
+  if(error){showToast('Could not create link: '+error.message,true);return}
+  const r=Array.isArray(data)?data[0]:data,link=siteBase()+'?rename='+encodeURIComponent(r.code),real=(PLAYERS.get(pid)||{}).real||'';
+  linkBox('plResult',`Nickname link for ${esc(real)} · expires ${ddmmyyyy(r.expires_at)}`,link,`Hi ${real}, here's a link to change your nickname on the Poker Ebbsfleet site. It works once and expires on ${ddmmyyyy(r.expires_at)}: ${link}`,'It only changes the nickname. Any earlier unused nickname link for this player has been cancelled.');
+  document.getElementById('plResult').scrollIntoView({behavior:'smooth',block:'nearest'});loadInvites();
+}
+async function adminNickname(pid){
+  const p=PLAYERS.get(pid);const v=prompt(`Nickname for ${p.real} (leave blank for none):`,p.nick||'');if(v===null)return;
+  const {error}=await sb.rpc('admin_set_nickname',{p_player_id:pid,p_nickname:v.trim()});
+  if(error){showToast(nickErr(error.message),true);return}
+  await loadPlayers();applyNames();refreshAll();renderPlayersTable();renderUserBar();renderLive();showToast('Nickname updated');
+}
+function copyLink(id){const el=document.getElementById(id),t=el.textContent;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>showToast('Link copied')).catch(()=>{const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);showToast('Link selected: press Copy')})}
+function inviteFor(pid){const s=document.getElementById('ivPlayer');fillInvitePlayers();s.value=String(pid);document.getElementById('ivNewWrap').style.display='none';s.scrollIntoView({behavior:'smooth',block:'center'});s.focus()}
+async function loadInvites(){
+  const el=document.getElementById('ivList');if(!el)return;
+  const {data,error}=await sb.from('invites').select('code,player_id,role,kind,created_at,expires_at,used_username,used_at,revoked').order('created_at',{ascending:false}).limit(40);
+  if(error){el.innerHTML=`<div class="mini">Could not load links: ${esc(error.message)}</div>`;return}
+  if(!data.length){el.innerHTML='<div class="mini">No links yet.</div>';return}
+  const now=Date.now();
+  el.innerHTML='<table class="ad"><tr><th>Player</th><th>Type</th><th>Sent</th><th>Status</th><th></th></tr>'+data.map(v=>{
+    const exp=new Date(v.expires_at).getTime()<now,days=Math.max(0,Math.ceil((new Date(v.expires_at).getTime()-now)/864e5));
+    const st=v.used_at?`<span class="st used">Used${v.kind==='register'&&v.used_username?' by '+esc(v.used_username):''}</span>`:v.revoked?'<span class="st rev">Revoked</span>':exp?'<span class="st exp">Expired</span>':`<span class="st unused">Unused · ${days} day${days!==1?'s':''} left</span>`;
+    const act=v.used_at?'':(!v.revoked&&!exp)?`<button class="link-btn danger" onclick="revokeInvite('${esc(v.code)}',${v.player_id})">Revoke</button>`:v.kind==='rename'?`<button class="link-btn" onclick="sendRenameLink(${v.player_id})">Resend</button>`:ACCOUNTS.has(v.player_id)?'':`<button class="link-btn" onclick="inviteFor(${v.player_id})">Resend</button>`;
+    return`<tr><td>${esc(formLabel(v.player_id))}${v.role==='admin'&&v.kind==='register'?' <span class="role">Admin</span>':''}</td><td class="mini">${v.kind==='rename'?'Nickname':'Invite'}</td><td>${ddmm(v.created_at)}</td><td>${st}</td><td><div class="acts-cell">${act}</div></td></tr>`}).join('')+'</table>';
+}
+async function revokeInvite(code,pid){if(!confirm(`Revoke this unused link for ${(PLAYERS.get(pid)||{}).real||'this player'}? It will stop working.`))return;const {error}=await sb.rpc('revoke_invite',{p_code:code});if(error){showToast(error.message,true);return}showToast('Link revoked');loadInvites()}
+function fmtSeen(iso){if(!iso)return'Never';const d=new Date(iso),t=new Date();return d.toDateString()===t.toDateString()?'Today '+hhmm(iso):ddmmyyyy(iso)}
+function renderPlayersTable(){
+  const el=document.getElementById('plList');if(!el)return;
+  const all=sortedPids(id=>(PLAYERS.get(id).real||'')),ids=all.filter(id=>!isArchived(id)),arch=all.filter(isArchived);
+  const head='<table class="ad"><tr><th>Real name</th><th>Nickname</th><th>Games</th><th>Login</th><th>Role</th><th>Last seen</th><th></th></tr>';
+  const archHTML=arch.length?`<details class="arch" ${archOpen?'open':''} ontoggle="archOpen=this.open"><summary>Archived (${arch.length}) <span class="mini">hidden from score entry, the Live tab and invites; their games still count</span></summary><table class="ad">`+arch.map(id=>{const p=PLAYERS.get(id),a=ACCOUNTS.get(id);return`<tr><td>${esc(p.real)}</td><td>${p.nick?esc(p.nick):`<span class="mini">Player ${id}</span>`}</td><td>${a?esc(a.username):'<span class="mini">—</span>'}</td><td><div class="acts-cell"><button class="link-btn" onclick="archivePlayer(${id},false)">Unarchive</button>${gamesOf(id)?'':`<button class="link-btn danger" onclick="deletePlayer(${id})">Delete</button>`}</div></td></tr>`}).join('')+'</table></details>':'';
+  el.innerHTML=head+ids.map(id=>{
+    const p=PLAYERS.get(id),a=ACCOUNTS.get(id),self=a&&me&&a.username===me.username,adm=a&&a.role==='admin';
+    const nick=p.nick?esc(p.nick):`<span class="mini">Player ${id} (none set)</span>`;
+    const acts=[`<button class="link-btn" onclick="adminNickname(${id})">Set nickname</button>`];
+    if(a){acts.push(`<button class="link-btn" onclick="sendRenameLink(${id})">Nickname link</button>`);
+      if(!self){acts.push(`<button class="link-btn" onclick="setRole('${a.user_id}','${adm?'member':'admin'}','${esc(p.real).replace(/'/g,"\\'")}')">${adm?'Make member':'Make admin'}</button>`,`<button class="link-btn danger" onclick="removeMember('${a.user_id}','${esc(p.real).replace(/'/g,"\\'")}')">Remove login</button>`)}}
+    else acts.push(`<button class="link-btn" onclick="inviteFor(${id})">Invite</button>`);
+    if(!self)acts.push(`<button class="link-btn" onclick="archivePlayer(${id},true)">Archive</button>`);
+    if(!self&&!gamesOf(id))acts.push(`<button class="link-btn danger" onclick="deletePlayer(${id})">Delete</button>`);
+    return`<tr><td>${esc(p.real)}</td><td>${nick}</td><td>${gamesOf(id)}</td><td>${a?esc(a.username)+(self?' <span class="mini">(you)</span>':''):'<span class="mini">—</span>'}</td><td>${a?`<span class="role ${adm?'':'member'}">${adm?'Admin':'Member'}</span>`:''}</td><td>${a?fmtSeen(a.last_seen):''}</td><td><div class="acts-cell">${acts.join('')}</div></td></tr>`}).join('')+'</table>'+archHTML;
+}
+var archOpen=false;
+function gamesOf(id){return addedGames.filter(g=>g.players.some(p=>+p.pid===+id)).length}
+async function deletePlayer(id){
+  const p=PLAYERS.get(id),a=ACCOUNTS.get(id);
+  if(!confirm(`Delete ${p.real}${p.nick?' ('+p.nick+')':''} permanently?\nThey have no games, so no scores are affected.${a?' Their login ('+a.username+') is removed too.':''} Any links sent to them stop working. This can't be undone.`))return;
+  const {error}=await sb.rpc('delete_player',{p_player_id:id});
+  if(error){const m=error.message;showToast(/PLAYER_HAS_GAMES/.test(m)?`${p.real} has games, so can't be deleted. Archive them instead.`:/PLAYER_IN_LIVE_GAME/.test(m)?`${p.real} is in the current Live game. End it first.`:/CANNOT_DELETE_SELF/.test(m)?"You can't delete yourself.":'Could not delete: '+m,true);return}
+  await loadPlayers();const keep=formPlayers().filter(x=>+x.pid!==+id);renderScoreTable();setFormRows(keep);updateTally();fillInvitePlayers();renderPlayersTable();loadInvites();renderLive();
+  showToast(p.real+' deleted');
+}
+async function archivePlayer(id,on){
+  const p=PLAYERS.get(id),a=ACCOUNTS.get(id);
+  if(on&&!confirm(`Archive ${p.real}?\nThey'll be hidden from score entry, the Live tab and invites. Their past games stay in every stat${a?', and their login keeps working':''}. You can unarchive them any time.`))return;
+  const {error}=await sb.rpc('set_player_archived',{p_player_id:id,p_archived:on});
+  if(error){showToast('Could not update: '+error.message,true);return}
+  await loadPlayers();const keep=formPlayers();renderScoreTable();setFormRows(keep);updateTally();fillInvitePlayers();renderPlayersTable();renderLive();
+  showToast(on?p.real+' archived':p.real+' is back in the lists');
+}
+async function setRole(id,role,n){if(!confirm(role==='admin'?`Make ${n} an admin? Admins see real names, change scores and manage members.`:`Make ${n} a member? They will lose admin rights.`))return;const {error}=await sb.rpc('set_member_role',{p_user:id,p_role:role});if(error){showToast(error.message,true);return}showToast('Role updated');loadMembersPanel()}
+async function removeMember(id,n){if(!confirm(`Remove ${n}'s login?\nThey will be signed out and can't get back in without a new invite. Their scores and nickname stay as they are.`))return;const {error}=await sb.rpc('remove_member',{p_user:id});if(error){showToast('Could not remove: '+error.message,true);return}showToast(n+"'s login removed");loadMembersPanel()}
+
+// ----- live tracker: entries store player ids; names are looked up when shown -----
+function livePlayers(){const set=new Set(allPids().filter(id=>!isArchived(id)).map(String));Object.keys(liveCounts(live)).forEach(n=>set.add(String(n)));return[...set].sort((a,b)=>formLabel(a).localeCompare(formLabel(b)))}
+function liveTap(i){if(!live||!live.active)return;const n=livePlayers()[i],L=formLabel(n);if(liveOut(live)[n]){showToast(L+' has checked out. Untick "Out" if they rejoin.',true);return}live.log.push({id:newId(),t:new Date().toISOString(),name:+n,d:1});const c=liveCounts(live)[n];try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}showToast(L+': hand '+c);liveQueueSave()}
+function liveMinus(ev,i){ev.stopPropagation();if(!live||!live.active)return;const n=livePlayers()[i],c=liveCounts(live)[n]||0;if(c<=0||liveOut(live)[n])return;if(!confirm(`Remove one hand from ${formLabel(n)} (${c} → ${c-1})?\nThis shows in the log as a correction.`))return;live.log.push({id:newId(),t:new Date().toISOString(),name:+n,d:-1});liveQueueSave()}
+function liveToggleOut(i){
+  if(!live||!live.active)return;const n=livePlayers()[i],o=liveOut(live)[n],L=formLabel(n);
+  if(o){if(!confirm(`${L} rejoins the game?\nThey bring their chips back to the table (no new hand is issued). Enter their full chip count when they check out again.`)){renderLive();return}
+    live.log.push({id:newId(),t:new Date().toISOString(),name:+n,k:'in'});liveDraft[n]=String(o.score);liveQueueSave();return}
+  const v=(liveDraft[n]??'').toString().trim();
+  if(v===''||isNaN(parseInt(v))||parseInt(v)<0){showToast(`Enter ${L}'s final chips first (0 if bust)`,true);renderLive();const el=document.getElementById('lvScore_'+i);if(el)el.focus();return}
+  live.log.push({id:newId(),t:new Date().toISOString(),name:+n,k:'out',score:parseInt(v)});delete liveDraft[n];showToast(`${L} checked out with ${fmt(parseInt(v))}`);liveQueueSave()}
+async function liveAddPlayer(){const i=document.getElementById('lvNewName'),n=(i.value||'').trim();if(!n||!live)return;
+  const {error}=await sb.rpc('add_player',{p_real_name:n});if(error){showToast(/NAME_EXISTS/.test(error.message)?existsMsg(n):'Could not add: '+error.message,true);return}
+  i.value='';await loadPlayers();renderScoreTable();renderLive();showToast(n+' added')}
+function liveFinish(){
+  if(!live||!live.active)return;const counts=liveCounts(live);const ids=Object.keys(counts).filter(n=>counts[n]>0);
+  if(!ids.length){showToast('No hands recorded yet',true);return}
+  const out=liveOut(live),still=ids.filter(n=>!out[n]);
+  if(still.length&&!confirm(`${still.length} player${still.length>1?"s haven't":" hasn't"} checked out (${still.map(formLabel).join(', ')}).\nFill in the form anyway? You can type their chips there.`))return;
+  editingGameId=null;cancelEdit();renderScoreTable();
+  document.getElementById('adminGameDate').value=live.date;onDateInput();
+  ids.forEach(n=>{const s='p'+n;const chk=document.getElementById('chk_'+s);if(chk){chk.checked=true;const sc=document.getElementById('score_'+s),h=document.getElementById('hands_'+s);sc.disabled=false;sc.value=out[n]?out[n].score:'';h.disabled=false;h.value=counts[n]}});
+  updateTally();liveFinishId=live.id;showTab(ADMIN_TAB);
+  setTimeout(()=>document.getElementById('formTitle').scrollIntoView({behavior:'smooth',block:'start'}),100);
+  showToast("Hands filled in. Enter each player's chips and save; the live game closes when it saves.")}
+
+// ----- live tracker storage -----
+async function sbLiveGet(){const {data,error}=await sb.from('live_session').select('data').eq('id','current').maybeSingle();if(error)throw new Error(error.message);return data?data.data:null}
+async function sbLivePut(d){const {error}=await sb.from('live_session').upsert({id:'current',data:d,updated_at:new Date().toISOString()});if(error)throw new Error(error.message)}
+let liveChannel=null;
+function liveInit(){
+  if(!FEATURES.liveTracker){const b=document.getElementById('liveNavBtn');if(b)b.style.display='none';return}
+  if(!isAdminMode)liveFetchPublic().then(d=>{livePublic=d;liveBadge();if(document.getElementById('tabLive').classList.contains('active'))renderLive()}).catch(()=>{});
+  else liveAdminLoad(false);
+  try{liveChannel=sb.channel('live-session').on('postgres_changes',{event:'*',schema:'public',table:'live_session'},p=>{
+    const d=p.new&&p.new.data;if(!d)return;
+    if(isAdminMode){if(live&&live.id===d.id&&!liveDirty&&!liveSaving){liveMerge(live,d);renderLive();liveBadge()}}
+    else{livePublic=d;renderLive();liveBadge()}}).subscribe()}catch(e){}
+}
+
+// ===== INIT =====
+async function boot(){
+  const code=urlParam('invite'),ren=urlParam('rename');
+  if(ren)return showRename(ren);
+  const {data:{session}}=await sb.auth.getSession();
+  if(session){if(code)history.replaceState(null,'',siteBase());return enterApp()}
+  if(code)return showRegister(code);
+  showSignIn();
+}
+sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'&&document.body.classList.contains('authed'))location.href=siteBase()});
+boot();
+</script>
+</body>
+</html>
