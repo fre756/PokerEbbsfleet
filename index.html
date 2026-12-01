@@ -228,6 +228,17 @@ table.ad td:first-child{color:var(--text);font-weight:600}
 details.arch{margin-top:14px;border-top:1px solid var(--border);padding-top:10px}
 details.arch summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--text2);padding:4px 0}
 details.arch table{margin-top:6px;opacity:.8}
+@media(max-width:700px){
+.tbl-wrap{overflow:visible}
+table.ad,table.ad tbody,table.ad tr,table.ad td{display:block;width:100%}
+table.ad tr:has(th){display:none}
+table.ad tr{border:1px solid var(--border2);border-radius:12px;padding:10px 12px;margin-bottom:8px;background:var(--surface2)}
+table.ad td{border:none;padding:2px 0}
+table.ad td:empty{display:none}
+table.ad td:first-child{font-size:14px;padding-bottom:4px}
+table.ad td[data-l]::before{content:attr(data-l);display:inline-block;min-width:82px;color:var(--text4);font-size:11px;text-transform:uppercase;letter-spacing:.4px}
+.acts-cell{justify-content:flex-start;flex-wrap:wrap;margin-top:8px}
+}
 </style>
 </head>
 <body>
@@ -1050,7 +1061,7 @@ async function loadInvites(){
     const exp=new Date(v.expires_at).getTime()<now,days=Math.max(0,Math.ceil((new Date(v.expires_at).getTime()-now)/864e5));
     const st=v.used_at?`<span class="st used">Used${v.kind==='register'&&v.used_username?' by '+esc(v.used_username):''}</span>`:v.revoked?'<span class="st rev">Revoked</span>':exp?'<span class="st exp">Expired</span>':`<span class="st unused">Unused · ${days} day${days!==1?'s':''} left</span>`;
     const act=v.used_at?'':(!v.revoked&&!exp)?`<button class="link-btn danger" onclick="revokeInvite('${esc(v.code)}',${v.player_id})">Revoke</button>`:v.kind==='rename'?`<button class="link-btn" onclick="sendRenameLink(${v.player_id})">Resend</button>`:ACCOUNTS.has(v.player_id)?'':`<button class="link-btn" onclick="inviteFor(${v.player_id})">Resend</button>`;
-    return`<tr><td>${esc(formLabel(v.player_id))}${v.role==='admin'&&v.kind==='register'?' <span class="role">Admin</span>':''}</td><td class="mini">${v.kind==='rename'?'Nickname':'Invite'}</td><td>${ddmm(v.created_at)}</td><td>${st}</td><td><div class="acts-cell">${act}</div></td></tr>`}).join('')+'</table>';
+    return`<tr><td>${esc(formLabel(v.player_id))}${v.role==='admin'&&v.kind==='register'?' <span class="role">Admin</span>':''}</td><td class="mini" data-l="Type">${v.kind==='rename'?'Nickname':'Invite'}</td><td data-l="Sent">${ddmm(v.created_at)}</td><td data-l="Status">${st}</td><td><div class="acts-cell">${act}</div></td></tr>`}).join('')+'</table>';
 }
 async function revokeInvite(code,pid){if(!confirm(`Revoke this unused link for ${(PLAYERS.get(pid)||{}).real||'this player'}? It will stop working.`))return;const {error}=await sb.rpc('revoke_invite',{p_code:code});if(error){showToast(error.message,true);return}showToast('Link revoked');loadInvites()}
 function fmtSeen(iso){if(!iso)return'Never';const d=new Date(iso),t=new Date();return d.toDateString()===t.toDateString()?'Today '+hhmm(iso):ddmmyyyy(iso)}
@@ -1058,7 +1069,7 @@ function renderPlayersTable(){
   const el=document.getElementById('plList');if(!el)return;
   const all=sortedPids(id=>(PLAYERS.get(id).real||'')),ids=all.filter(id=>!isArchived(id)),arch=all.filter(isArchived);
   const head='<table class="ad"><tr><th>Real name</th><th>Nickname</th><th>Games</th><th>Login</th><th>Role</th><th>Last seen</th><th></th></tr>';
-  const archHTML=arch.length?`<details class="arch" ${archOpen?'open':''} ontoggle="archOpen=this.open"><summary>Archived (${arch.length}) <span class="mini">hidden from score entry, the Live tab and invites; their games still count</span></summary><table class="ad">`+arch.map(id=>{const p=PLAYERS.get(id),a=ACCOUNTS.get(id);return`<tr><td>${esc(p.real)}</td><td>${p.nick?esc(p.nick):`<span class="mini">Player ${id}</span>`}</td><td>${a?esc(a.username):'<span class="mini">—</span>'}</td><td><div class="acts-cell"><button class="link-btn" onclick="archivePlayer(${id},false)">Unarchive</button>${gamesOf(id)?'':`<button class="link-btn danger" onclick="deletePlayer(${id})">Delete</button>`}</div></td></tr>`}).join('')+'</table></details>':'';
+  const archHTML=arch.length?`<details class="arch" ${archOpen?'open':''} ontoggle="archOpen=this.open"><summary>Archived (${arch.length}) <span class="mini">hidden from score entry, the Live tab and invites; their games still count</span></summary><table class="ad">`+arch.map(id=>{const p=PLAYERS.get(id),a=ACCOUNTS.get(id);return`<tr><td>${esc(p.real)}</td><td data-l="Nickname">${p.nick?esc(p.nick):`<span class="mini">Player ${id}</span>`}</td><td data-l="Login">${a?esc(a.username):'<span class="mini">—</span>'}</td><td><div class="acts-cell"><button class="link-btn" onclick="archivePlayer(${id},false)">Unarchive</button>${gamesOf(id)?'':`<button class="link-btn danger" onclick="deletePlayer(${id})">Delete</button>`}</div></td></tr>`}).join('')+'</table></details>':'';
   el.innerHTML=head+ids.map(id=>{
     const p=PLAYERS.get(id),a=ACCOUNTS.get(id),self=a&&me&&a.username===me.username,adm=a&&a.role==='admin';
     const nick=p.nick?esc(p.nick):`<span class="mini">Player ${id} (none set)</span>`;
@@ -1068,7 +1079,7 @@ function renderPlayersTable(){
     else acts.push(`<button class="link-btn" onclick="inviteFor(${id})">Invite</button>`);
     if(!self)acts.push(`<button class="link-btn" onclick="archivePlayer(${id},true)">Archive</button>`);
     if(!self&&!gamesOf(id))acts.push(`<button class="link-btn danger" onclick="deletePlayer(${id})">Delete</button>`);
-    return`<tr><td>${esc(p.real)}</td><td>${nick}</td><td>${gamesOf(id)}</td><td>${a?esc(a.username)+(self?' <span class="mini">(you)</span>':''):'<span class="mini">—</span>'}</td><td>${a?`<span class="role ${adm?'':'member'}">${adm?'Admin':'Member'}</span>`:''}</td><td>${a?fmtSeen(a.last_seen):''}</td><td><div class="acts-cell">${acts.join('')}</div></td></tr>`}).join('')+'</table>'+archHTML;
+    return`<tr><td>${esc(p.real)}</td><td data-l="Nickname">${nick}</td><td data-l="Games">${gamesOf(id)}</td><td data-l="Login">${a?esc(a.username)+(self?' <span class="mini">(you)</span>':''):'<span class="mini">—</span>'}</td><td data-l="Role">${a?`<span class="role ${adm?'':'member'}">${adm?'Admin':'Member'}</span>`:''}</td><td data-l="Last seen">${a?fmtSeen(a.last_seen):''}</td><td><div class="acts-cell">${acts.join('')}</div></td></tr>`}).join('')+'</table>'+archHTML;
 }
 var archOpen=false;
 function gamesOf(id){return addedGames.filter(g=>g.players.some(p=>+p.pid===+id)).length}
